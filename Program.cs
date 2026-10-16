@@ -1,13 +1,13 @@
+using Al_Mohaseb_API.Common;
 using Al_Mohaseb_API.Data;
 using Al_Mohaseb_API.Services;
-using Al_Mohaseb_API.Utils;
 using Encryptor;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
-Utils _utils = Utils.Instance;
+Security _security = Security.GetSecurity();
 
 
 const string ConnectionString = "ConnectionStrings:DefaultConnection";
@@ -30,7 +30,7 @@ Console.WriteLine(cipher.Encrypt(plain, EmailEncryptionPurpose));*/
 var encrypted = builder.Configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string is missing.");
 
-var connectionString = _utils.Decrypt(encrypted, ConnectionString);
+var connectionString = _security.Decrypt(encrypted, ConnectionString);
 
 //Console.WriteLine(OtpHasher.GenerateSecret());
 
@@ -115,7 +115,7 @@ builder.Services.AddAuthentication("Bearer")
 .AddJwtBearer("Bearer", options =>
 {
 
-    var jwtKey = builder.Configuration["Jwt:Key"]
+    var jwtKey = builder.Configuration["Jwt_Key"]
     ?? throw new InvalidOperationException(
         "JWT Key is not configured."
     );
@@ -137,12 +137,6 @@ builder.Services.AddAuthentication("Bearer")
                 builder.Configuration["Jwt:Audience"],
 
             IssuerSigningKey = jwtSigningKey
-            /*IssuerSigningKey =
-                new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(
-                        builder.Configuration["Jwt:Key"]
-                    )
-                )*/
         };
 });
 
@@ -154,7 +148,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IPasswordHasher>(new PasswordHasher(12));
 
 builder.Services.AddSingleton<IOtpHasher>(
-    OtpHasher.FromBase64Secret(builder.Configuration["Security:OtpSecret"]!));
+    OtpHasher.FromBase64Secret(builder.Configuration["Security_OtpSecret"]!));
 
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<EmailService>();

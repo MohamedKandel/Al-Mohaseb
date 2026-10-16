@@ -23,7 +23,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
         var result = await _service.Register(request);
-        switch (result)
+        switch (result.data)
         {
             case STATUS.EXISTS:
                 return Conflict(new ApiResponse<string>
@@ -44,7 +44,173 @@ public class AuthController : ControllerBase
                 {
                     code = 400,
                     message = "Invalid data: passwords must match, be non-empty and at most 72 bytes",
-                    data = null
+                });
+            case STATUS.WEAK_PASSWORD:
+                return StatusCode(400, new ApiResponse<string>
+                {
+                    code = 400,
+                    message = "Weak password",
+                    errors = result.errors
+                });
+            default:
+                return BadRequest();
+        }
+    }
+
+    [HttpPost("ResetPassword")]
+    public async Task<IActionResult> ResetPassword([FromBody] LoginRequest request)
+    {
+        var result = await _service.ResetPassword(request);
+        switch (result.data)
+        {
+            case STATUS.ACCEPTED:
+                return Ok(new ApiResponse<string>
+                {
+                    code = 200,
+                    message = "Password Resetted successfully, login with new password"
+                });
+            case STATUS.WEAK_PASSWORD:
+                return StatusCode(400, new ApiResponse<string>
+                {
+                    code = 400,
+                    message = "Weak password",
+                    errors = result.errors
+                });
+            case STATUS.INVALID:
+                return StatusCode(400, new ApiResponse<string>
+                {
+                    code = 400,
+                    message = "Password is required"
+                });
+            case STATUS.NOT_FOUND:
+                return NotFound(new ApiResponse<string>
+                {
+                    code = 404,
+                    message = "No account found with this email"
+                });
+            case STATUS.NOT_VERIFIED:
+                return StatusCode(400, new ApiResponse<string>
+                {
+                    code = 400,
+                    message = "Account didn't verified yet, please verify it first"
+                });
+            default:
+                return BadRequest();
+        }
+    }
+
+    [HttpGet("Countries")]
+    public async Task<IActionResult> GetAllCountries()
+    {
+        List<CountryCityModel> countries = await _service.GetAllCountries();
+        return Ok(new ApiResponse<List<CountryCityModel>>
+        {
+            code = 200,
+            message = "Countries",
+            data = countries
+        });
+    }
+
+    [HttpGet("Cities/{countryId}")]
+    public async Task<IActionResult> GetAllCitiesForCountry(int countryId)
+    {
+        List<CountryCityModel> cities = await _service.GetCitiesForCountry(countryId);
+        return Ok(new ApiResponse<List<CountryCityModel>>
+        {
+            code = 200,
+            message = "Cities",
+            data = cities
+        });
+    }
+
+    [HttpPost("Forget")]
+    public async Task<IActionResult> ForgetOrResend([FromBody] ForgetRequest request)
+    {
+        var result = await _service.ForgetOrResend(request);
+        switch (result)
+        {
+            case STATUS.NOT_FOUND:
+                return NotFound(new ApiResponse<string>
+                {
+                    code = 404,
+                    message = "There is no account registered with this email"
+                });
+            case STATUS.ACCEPTED:
+                return Ok(new ApiResponse<string>
+                {
+                    code = 200,
+                    message = "OTP sent to your registered mail"
+                });
+            default:
+                return BadRequest();
+        }
+    }
+
+    [HttpPost("Verify")]
+    public async Task<IActionResult> VerifyOTP([FromBody] VerifyRequest request)
+    {
+        var result = await _service.VerifyOTP(request);
+        switch (result)
+        {
+            case STATUS.EXPIRED:
+                return StatusCode(400, new ApiResponse<string>
+                {
+                    code = 400,
+                    message = "The OTP is expired, request new one"
+                });
+            case STATUS.INVALID:
+                return StatusCode(400, new ApiResponse<string>
+                {
+                    code = 400,
+                    message = "Incorrect OTP"
+                });
+            case STATUS.NOT_FOUND:
+                return NotFound(new ApiResponse<string>
+                {
+                    code = 404,
+                    message = "There is no email registered with this email"
+                });
+            case STATUS.ACCEPTED:
+                return Ok(new ApiResponse<string>
+                {
+                    code = 200,
+                    message = "OTP verified successfully"
+                });
+            default:
+                return BadRequest();
+        }
+    }
+
+    [HttpPost("Login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    {
+        var result = await _service.Login(request);
+        switch (result.data)
+        {
+            case STATUS.NOT_FOUND:
+                return NotFound(new ApiResponse<string>
+                {
+                    code = 404,
+                    message = "No account found"
+                });
+            case STATUS.INVALID:
+                return StatusCode(400, new ApiResponse<string>
+                {
+                    code = 400,
+                    message = "Incorrect email or password"
+                });
+            case STATUS.ACCEPTED:
+                return Ok(new ApiResponse<string>
+                {
+                    code = 200,
+                    message = "Logged in successfully",
+                    data = result.message
+                });
+            case STATUS.NOT_VERIFIED:
+                return StatusCode(400, new ApiResponse<string>
+                {
+                    code = 400,
+                    message = "Account needs to verify",
                 });
             default:
                 return BadRequest();

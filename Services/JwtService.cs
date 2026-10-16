@@ -37,7 +37,7 @@ public class JwtService
 
         };
 
-        var jwtKey = _config["Jwt:Key"]
+        var jwtKey = _config["Jwt_Key"]
             ?? throw new InvalidOperationException(
                 "JWT Key is not configured."
             );
@@ -51,17 +51,7 @@ public class JwtService
             SecurityAlgorithms.HmacSha256
         );
 
-        /*var key = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(
-                _config["Jwt:Key"]
-            )
-        );
-
-        var credentials =
-            new SigningCredentials(
-                key,
-                SecurityAlgorithms.HmacSha256
-            );*/
+        
 
         var token = new JwtSecurityToken(
 

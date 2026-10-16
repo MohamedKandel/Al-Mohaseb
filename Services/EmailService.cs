@@ -1,13 +1,14 @@
 using System;
 using System.Net;
 using System.Net.Mail;
+using Al_Mohaseb_API.Common;
 
 namespace Al_Mohaseb_API.Services;
 
 public class EmailService
 {
     private readonly IConfiguration _config;
-    private Utils.Utils _utils;
+    private Security _security;
 
     public EmailService(IConfiguration config/*, Utils.Utils utils*/)
     {
@@ -17,10 +18,10 @@ public class EmailService
 
     private (string mail, string password) GetMailInfo()
     {
-        _utils = Utils.Utils.Instance;
+        _security = Security.GetSecurity();
 
-        string email = _utils.Decrypt(_config["EmailSettings:FromEmail"],"EmailService:EmailEncryptionKey");
-        string password = _utils.Decrypt(_config["EmailSettings:Password"],"EmailService:EmailEncryptionKey");
+        string email = _security.Decrypt(_config["EmailSettings_FromEmail"],"EmailService:EmailEncryptionKey");
+        string password = _security.Decrypt(_config["EmailSettings_Password"],"EmailService:EmailEncryptionKey");
 
         return (email,password);
     }

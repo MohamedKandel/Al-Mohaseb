@@ -6,5 +6,6 @@ public class ApiResponse<T>
 {
     public int code { get; set; }
     public string message { get; set; } = string.Empty;
+    public IReadOnlyList<string>? errors { get; set; }
     public T? data { get; set; }
 }

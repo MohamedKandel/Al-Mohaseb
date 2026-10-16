@@ -7,5 +7,8 @@ public enum STATUS
     INVALID,
     BAD_REQUEST,
     CREATED,
-    ACCEPTED
+    ACCEPTED,
+    EXPIRED,
+    NOT_VERIFIED,
+    WEAK_PASSWORD
 }
