@@ -12,21 +12,6 @@ Security _security = Security.GetSecurity();
 
 const string ConnectionString = "ConnectionStrings:DefaultConnection";
 
-
-/*const string EmailEncryptionPurpose = "EmailService:EmailEncryptionKey";
-
-// Encrypt a string
-var key = Environment.GetEnvironmentVariable("APP_ENC_KEY")
-          ?? throw new InvalidOperationException("APP_ENC_KEY is not set.");
-
-using var cipher = Encryption.FromBase64Key(key);
-
-Console.Write("Password: ");
-var plain = "mohameddev453@gmail.com";
-
-Console.WriteLine();
-Console.WriteLine(cipher.Encrypt(plain, EmailEncryptionPurpose));*/
-
 var encrypted = builder.Configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string is missing.");
 

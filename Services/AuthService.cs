@@ -14,12 +14,11 @@ public class AuthService
     private readonly AppDBContext _context;
     private readonly EmailService _emailService;
     private readonly JwtService _jwt;
-    private readonly IPasswordHasher _passwordHasher;   // was PasswordHasher
-    private readonly IOtpHasher _otpHasher;             // was OtpHasher
+    private readonly IPasswordHasher _passwordHasher;
+    private readonly IOtpHasher _otpHasher;
     private readonly TimeSpan OtpLifetime = TimeSpan.FromMinutes(5);
     private readonly TimeSpan OtpResendWindow = TimeSpan.FromMinutes(2);
     private string OtpContext(Account account) => $"{account.Id}:email-activation";
-
     private Utils _utils;
     private EmailTemplates _emailTemplates;
     private Security _security;
