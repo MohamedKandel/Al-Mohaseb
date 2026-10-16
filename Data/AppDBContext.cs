@@ -14,6 +14,9 @@ public class AppDBContext : DbContext
     public DbSet<Country> Countries { get; set; } = null!;
     public DbSet<City> Cities { get; set; } = null!;
     public DbSet<Role> Roles { get; set; } = null!;
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<Service> Services { get; set; }
+    public DbSet<Documents> Documents { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

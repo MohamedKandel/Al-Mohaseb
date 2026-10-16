@@ -138,12 +138,10 @@ builder.Services.AddSingleton<IOtpHasher>(
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<AuthService>();
-/*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-builder.Services.AddScoped<AuthService>();
-builder.Services.AddScoped<HomeService>();
-builder.Services.AddScoped<JWTService>();
-builder.Services.AddScoped<EmailService>();
-builder.Services.AddScoped<CourseService>();*/
+builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<ServiceHandler>();
+builder.Services.AddScoped<DocumentService>();
+/*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();*/
 //////////////////////////////////
 var app = builder.Build();
 

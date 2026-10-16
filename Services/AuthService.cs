@@ -243,7 +243,7 @@ public class AuthService
             };
         }
 
-        string Id = _utils.GenerateId(); //Guid.CreateVersion7().ToString();
+        string Id = _utils.GenerateId();
 
         var account = new Account
         {
