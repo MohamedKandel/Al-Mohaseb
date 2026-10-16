@@ -1,0 +1,10 @@
+using System;
+
+namespace Al_Mohaseb_API.Models;
+
+public class ApiResponse<T>
+{
+    public int code { get; set; }
+    public string message { get; set; } = string.Empty;
+    public T? data { get; set; }
+}

@@ -1,0 +1,23 @@
+using System;
+using System.Reflection;
+using Al_Mohaseb_API.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace Al_Mohaseb_API.Data;
+
+public class AppDBContext : DbContext
+{
+    public AppDBContext(DbContextOptions<AppDBContext> options) : base(options) { }
+
+    public DbSet<Account> Accounts { get; set; } = null!;
+    public DbSet<Customer> Customers { get; set; } = null!;
+    public DbSet<Country> Countries { get; set; } = null!;
+    public DbSet<City> Cities { get; set; } = null!;
+    public DbSet<Role> Roles { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+    }
+}
