@@ -25,4 +25,6 @@ public class Documents
 
     [ForeignKey(nameof(ServiceId))]
     public Service? Service { get; set; } = null;
+
+    public ICollection<RequestDocument> RequestDocuments { get; set; } = new List<RequestDocument>();
 }

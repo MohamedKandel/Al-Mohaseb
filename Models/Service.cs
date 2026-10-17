@@ -39,4 +39,6 @@ public class Service
     public Category? Category { get; set; } = null;
 
     public ICollection<Documents> Documents { get; set; } = new List<Documents>();
+
+    public ICollection<Request> Requests { get; set; } = new List<Request>();
 }

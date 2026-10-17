@@ -17,6 +17,9 @@ public class AppDBContext : DbContext
     public DbSet<Category> Categories { get; set; }
     public DbSet<Service> Services { get; set; }
     public DbSet<Documents> Documents { get; set; }
+    public DbSet<Request> Requests { get; set; }
+    public DbSet<RequestDocument> RequestDocuments { get; set; }
+    public DbSet<CustomerOrdersView> CstOrders { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

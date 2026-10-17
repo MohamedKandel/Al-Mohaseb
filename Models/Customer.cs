@@ -7,7 +7,6 @@ namespace Al_Mohaseb_API.Models;
 [Table("Customers")]
 public class Customer
 {
-    // PK and FK at the same time (one-to-one with Account)
     [Key]
     [Column("AccountId")]
     public string AccountId { get; set; } = string.Empty;
@@ -32,4 +31,7 @@ public class Customer
 
     [ForeignKey(nameof(CityId))]
     public City City { get; set; } = null!;
+
+    public ICollection<Request> Requests { get; set; } = new List<Request>();
+    public ICollection<RequestDocument> RequestDocuments { get; set; } = new List<RequestDocument>();
 }

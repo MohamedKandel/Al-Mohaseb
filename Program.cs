@@ -141,6 +141,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ServiceHandler>();
 builder.Services.AddScoped<DocumentService>();
+builder.Services.AddScoped<RequestService>();
 /*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();*/
 //////////////////////////////////
 var app = builder.Build();
