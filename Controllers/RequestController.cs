@@ -1,9 +1,11 @@
+using System.ComponentModel;
 using System.Security.Claims;
 using Al_Mohaseb_API.Models;
 using Al_Mohaseb_API.Models.DTO;
 using Al_Mohaseb_API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Al_Mohaseb_API.Controllers
@@ -49,6 +51,66 @@ namespace Al_Mohaseb_API.Controllers
                 default:
                     return BadRequest();
             }
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPatch("Read")]
+        public async Task<IActionResult> ReadRequest([FromBody] ReadRequestModel model)
+        {
+            var result = await _service.ReadRequest(model);
+            switch(result)
+            {
+                case STATUS.NOT_FOUND:
+                    return NotFound(new ApiResponse<string>
+                    {
+                        code = 404,
+                        message = "Request not found with theses Id"
+                    });
+                case STATUS.INVALID:
+                    return BadRequest(new ApiResponse<string>
+                    {
+                        code = 400,
+                        message = "Order Already read"
+                    });
+                case STATUS.ACCEPTED:
+                    return Ok(new ApiResponse<string>
+                    {
+                        code = 200,
+                        message = "Request marked as read successfully"
+                    });
+                default:
+                    return BadRequest();
+            }
+        }
+
+        [Authorize]
+        [HttpPost("RequestOrders")]
+        public async Task<ActionResult<PagedResult<CustomerOrdersView>>> GetAllCustomerOrders([FromQuery] PaginationParams paginationParams, [FromQuery] bool? completePaid)
+        {
+            var accountIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _service.GetCstOrders(paginationParams, accountIdClaim, completePaid);
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet("RequestsView")]
+        public async Task<ActionResult<PagedResult<CustomerOrderResponse>>> GetAllCustomerOrdersAdmin(
+            [FromQuery] PaginationParams paginationParams, bool? isSpam
+        )
+        {
+            var baseUrl = $"{Request.Scheme}://{Request.Host}";
+            var result = await _service.GetCustomerOrdersAdmin(paginationParams,baseUrl,isSpam);
+            return Ok(result);
+        }
+
+        [HttpGet("thumbnail/{id}")]
+        public async Task<IActionResult> GetThumbnail(int id)
+        {
+            var thumbnail = await _service.GetRequestAsync(id);
+            if (thumbnail?.Receipt == null)
+                return NotFound();
+
+            return File(thumbnail.Receipt, thumbnail.ContentType ?? "image/jpeg");
         }
     }
 }

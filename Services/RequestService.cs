@@ -253,4 +253,61 @@ public class RequestService
         };
     }  
 
+    // get all requests for admin only
+    public async Task<PagedResult<CustomerOrderResponse>> GetCustomerOrdersAdmin(PaginationParams paginationParams, string baseUrl, bool? isSpam)
+    {
+        var pageNumber = Math.Max(paginationParams.PageNumber, 1);
+        var pageSize = Math.Clamp(paginationParams.PageSize, 1, 100);
+
+        var query = _context.OrdersAdmin.AsNoTracking();
+
+        if(isSpam.HasValue)
+        {
+            query = query.Where(cst => cst.IsSpam == isSpam);
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .OrderBy(d => d.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(d => new CustomerOrderResponse
+            {
+                Id = d.Id,
+                Name = d.Name,
+                Code = d.Code,
+                CreatedAt = d.CreatedAt,
+                Deposit = d.Deposit,
+                Email = d.Email,
+                IsRead = d.IsRead,
+                IsSpam = d.IsSpam,
+                Phone = d.Phone,
+                Price = d.Price,
+                Remind = d.Remind,
+                Service = d.Service,
+                ReceiptUrl = $"{baseUrl}/api/Request/thumbnail/{d.Id}"
+            }).ToListAsync();
+
+        return new PagedResult<CustomerOrderResponse>
+        {
+            Items = items,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
+
+    public async Task<CustomerOrdersAdmin?> GetRequestAsync(int id)
+    {
+        return await _context.OrdersAdmin
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new CustomerOrdersAdmin
+            {
+                Receipt = c.Receipt,
+                ContentType = c.ContentType
+            })
+            .FirstOrDefaultAsync();
+    }
 }
