@@ -160,7 +160,8 @@ public class ContactUsService
                 Address = l.Address,
                 LocationName = l.LocationName,
                 mapUrl = l.AddressUrl
-            }).ToList()
+            }).ToList(),
+            UpdatedAt = data.UpdatedAt
         };
 
         return new ApiResponse<ContactUsModel>
