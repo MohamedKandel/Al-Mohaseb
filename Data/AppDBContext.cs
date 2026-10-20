@@ -21,6 +21,9 @@ public class AppDBContext : DbContext
     public DbSet<RequestDocument> RequestDocuments { get; set; }
     public DbSet<CustomerOrdersView> CstOrders { get; set; }
     public DbSet<CustomerOrdersAdmin> OrdersAdmin { get; set; }
+    public DbSet<ContactUs> ContactUs { get; set; }
+    public DbSet<AdminPhone> AdminPhones { get; set; }
+    public DbSet<Location> Locations { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

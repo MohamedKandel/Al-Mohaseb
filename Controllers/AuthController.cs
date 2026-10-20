@@ -4,6 +4,7 @@ using Al_Mohaseb_API.Models.DTO;
 using Al_Mohaseb_API.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 
 namespace Al_Mohaseb_API.Controllers;
@@ -20,6 +21,10 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("Register")]
+    [SwaggerOperation(
+        Description = @"Register with this API to register a customer only, if you want to register as admin
+        Contact with database admin to allow you to register as an admin"
+    )]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
         var result = await _service.Register(request);

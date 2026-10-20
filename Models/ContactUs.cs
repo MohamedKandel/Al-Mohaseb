@@ -1,7 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Al_Mohaseb_API.Models;
 
 public class ContactUs
 {
+    [Key]
     public int Id { get; set; }
     public string Email { get; set; } = string.Empty;
     public string ContactText { get; set; } = string.Empty;

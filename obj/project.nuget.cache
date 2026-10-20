@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "hxQUfLeAN48=",
+  "dgSpecHash": "096FBX74d5o=",
   "success": true,
   "projectFilePath": "D:\\mohamed\\.NET\\APIs\\Al Mohaseb API\\Al Mohaseb API.csproj",
   "expectedPackageFiles": [
@@ -41,8 +41,9 @@
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\mono.texttemplating\\3.0.0\\mono.texttemplating.3.0.0.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\newtonsoft.json\\13.0.4\\newtonsoft.json.13.0.4.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\swashbuckle.aspnetcore\\10.3.0\\swashbuckle.aspnetcore.10.3.0.nupkg.sha512",
-    "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\swashbuckle.aspnetcore.swagger\\10.3.0\\swashbuckle.aspnetcore.swagger.10.3.0.nupkg.sha512",
-    "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\swashbuckle.aspnetcore.swaggergen\\10.3.0\\swashbuckle.aspnetcore.swaggergen.10.3.0.nupkg.sha512",
+    "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\swashbuckle.aspnetcore.annotations\\10.3.1\\swashbuckle.aspnetcore.annotations.10.3.1.nupkg.sha512",
+    "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\swashbuckle.aspnetcore.swagger\\10.3.1\\swashbuckle.aspnetcore.swagger.10.3.1.nupkg.sha512",
+    "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\swashbuckle.aspnetcore.swaggergen\\10.3.1\\swashbuckle.aspnetcore.swaggergen.10.3.1.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\swashbuckle.aspnetcore.swaggerui\\10.3.0\\swashbuckle.aspnetcore.swaggerui.10.3.0.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\system.codedom\\6.0.0\\system.codedom.6.0.0.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\system.composition\\9.0.0\\system.composition.9.0.0.nupkg.sha512",

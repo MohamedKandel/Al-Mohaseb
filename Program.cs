@@ -135,6 +135,8 @@ builder.Services.AddSingleton<IPasswordHasher>(new PasswordHasher(12));
 builder.Services.AddSingleton<IOtpHasher>(
     OtpHasher.FromBase64Secret(builder.Configuration["Security_OtpSecret"]!));
 
+builder.Services.AddSwaggerGen(o => o.EnableAnnotations());
+
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<AuthService>();
@@ -142,6 +144,7 @@ builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ServiceHandler>();
 builder.Services.AddScoped<DocumentService>();
 builder.Services.AddScoped<RequestService>();
+builder.Services.AddScoped<ContactUsService>();
 /*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();*/
 //////////////////////////////////
 var app = builder.Build();
