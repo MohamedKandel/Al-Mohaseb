@@ -213,3 +213,9 @@ D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\pu
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.staticwebassets.endpoints.json
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.Development.json
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\web.config
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.deps.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.runtimeconfig.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.staticwebassets.endpoints.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.Development.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Debug\net10.0\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.json

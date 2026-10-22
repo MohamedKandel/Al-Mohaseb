@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Al_Mohaseb_API.Models;
 using Al_Mohaseb_API.Models.DTO;
 using Al_Mohaseb_API.Services;
@@ -47,6 +48,15 @@ namespace Al_Mohaseb_API.Controllers
         {
             var result = await _service.GetAllDocuments(paginationParams,ServiceID);
             return Ok(result);
+        }
+
+        [Authorize]
+        [HttpGet("Status/{ServiceID}")]
+        public async Task<IActionResult> GetRequestDocumentStatus(int ServiceID)
+        {
+            var accountId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _service.GetRequestDocumentStatus(accountId!, ServiceID);
+            return StatusCode(result.code, result);
         }
     }
 }
