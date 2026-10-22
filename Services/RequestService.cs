@@ -10,14 +10,18 @@ namespace Al_Mohaseb_API.Services;
 public class RequestService
 {
     private readonly AppDBContext _context;
+    private readonly EmailService _email;
+    private EmailTemplates _templates;
     private Files _files;
 
     private const long MaxFileSize = 5 * 1024 * 1024;       // 5 MB
 
-    public RequestService(AppDBContext context)
+    public RequestService(AppDBContext context, EmailService email)
     {
         _context = context;
         _files = Files.GetFiles();
+        _templates = EmailTemplates.GetTemplates();
+        _email = email;
     }
 
     /// <summary>
@@ -29,11 +33,11 @@ public class RequestService
     public async Task<ApiResponse<RequestModelResponse>> AddRequest(string accountId, RequestModelAdd model)
     {
         // 1. The account must belong to a customer
-        var customerExists = await _context.Customers
-            .AsNoTracking()
-            .AnyAsync(c => c.AccountId == accountId);
+        var customerObject = await _context.Customers
+            .Include(c => c.Account)
+            .FirstOrDefaultAsync(c => c.AccountId == accountId);
 
-        if (!customerExists)
+        if (customerObject == null)
         {
             return new ApiResponse<RequestModelResponse>
             {
@@ -41,15 +45,13 @@ public class RequestService
                 message = "User not found",
                 STATUS = STATUS.NOT_FOUND
             };
-            //return Fail(STATUS.NOT_FOUND, 404, "Customer not found");
         }
 
         // 2. The service must exist
-        var serviceExists = await _context.Services
-            .AsNoTracking()
-            .AnyAsync(s => s.Id == model.ServiceID);
+        var serviceObject = await _context.Services
+            .FirstOrDefaultAsync(s => s.Id == model.ServiceID);
 
-        if (!serviceExists)
+        if (serviceObject == null)
         {
             return new ApiResponse<RequestModelResponse>
             {
@@ -58,6 +60,19 @@ public class RequestService
                 STATUS = STATUS.NOT_FOUND
             };
             //return Fail(STATUS.NOT_FOUND, 404, "Service not found");
+        }
+
+        var categoryObject = await _context.Categories
+            .FirstOrDefaultAsync(c => c.Id == serviceObject.CategoryId);
+
+        if (categoryObject == null)
+        {
+            return new ApiResponse<RequestModelResponse>
+            {
+                code = 404,
+                message = "Service doesn't belongs to category",
+                STATUS = STATUS.NOT_FOUND
+            };
         }
 
         // 3. Required documents are dynamic: whatever is registered (and valid) for this service
@@ -151,6 +166,39 @@ public class RequestService
         _context.Requests.Add(request);
         await _context.SaveChangesAsync();
 
+        try
+        {
+            _email.SendEmail(
+                customerObject.Account.Email,
+                "إيصال إلكتروني لتأكيد دفع منصة المحاسب",
+                _templates.GenerateReceiptEmailTemplate("المحاسب",
+                $"{serviceObject.Name}",
+                $"{categoryObject.Name}",
+                serviceObject.Deposit,
+                serviceObject.Price - serviceObject.Deposit,
+                serviceObject.Price,
+                "ج.م"
+                )
+            );
+        }
+        catch (Exception ex)
+        {
+            errors.Add(ex.Message);
+            return new ApiResponse<RequestModelResponse>
+            {
+                code = 201,
+                message = "Request submitted successfully, but there was a problem we can't send a receipt at this moment, contact administrator to get your receipt",
+                STATUS = STATUS.CREATED,
+                errors = errors,
+                data = new RequestModelResponse
+                {
+                    Id = request.Id,
+                    OrderCode = request.OrderCode
+                }
+            };
+        }
+
+
         // OrderCode is computed by the database and is read back after the insert
         return new ApiResponse<RequestModelResponse>
         {
@@ -218,7 +266,7 @@ public class RequestService
             .AsNoTracking()
             .Where(cs => cs.CustomerID == accountID);
 
-        if(allPaid.HasValue)
+        if (allPaid.HasValue)
         {
             query = query.Where(cs => cs.IsPaidComplete == allPaid);
         }
@@ -251,7 +299,7 @@ public class RequestService
             PageSize = pageSize,
             TotalCount = totalCount
         };
-    }  
+    }
 
     // get all requests for admin only
     public async Task<PagedResult<CustomerOrderResponse>> GetCustomerOrdersAdmin(PaginationParams paginationParams, string baseUrl, bool? isSpam)
@@ -261,7 +309,7 @@ public class RequestService
 
         var query = _context.OrdersAdmin.AsNoTracking();
 
-        if(isSpam.HasValue)
+        if (isSpam.HasValue)
         {
             query = query.Where(cst => cst.IsSpam == isSpam);
         }
@@ -309,5 +357,196 @@ public class RequestService
                 ContentType = c.ContentType
             })
             .FirstOrDefaultAsync();
+    }
+
+    public async Task<ApiResponse<bool>> CompletePayment(CompletePaymentRequest request, string email)
+    {
+        var order = await _context.Requests
+            .FirstOrDefaultAsync(r => r.Id == request.Id
+            && r.OrderCode == request.OrderCode);
+
+        if (order == null)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 404,
+                message = "Request not found with these order code",
+                STATUS = STATUS.NOT_FOUND,
+                data = false
+            };
+        }
+
+        if (order.RemainingReceipt != null)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 400,
+                message = "this order already paid completely",
+                data = false,
+                STATUS = STATUS.BAD_REQUEST
+            };
+        }
+
+        var customerObject = await _context.Accounts
+            .FirstOrDefaultAsync(c => c.Id == order.CustomerId);
+
+        if (customerObject == null)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 404,
+                message = "Account not found",
+                data = false,
+                STATUS = STATUS.NOT_FOUND
+            };
+        }
+        else
+        {
+            if (customerObject.Email != email)
+            {
+                return new ApiResponse<bool>
+                {
+                    code = 404,
+                    message = "No order code belongs to the logged in customer",
+                    STATUS = STATUS.NOT_FOUND,
+                    data = false
+                };
+            }
+        }
+
+        var serviceObject = await _context.Services
+            .FirstOrDefaultAsync(s => s.Id == order.ServiceId);
+
+        if (serviceObject == null)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 404,
+                message = "Service may be deleted by admin, contact administrator",
+                data = false,
+                STATUS = STATUS.NOT_FOUND
+            };
+        }
+
+        var categoryObject = await _context.Categories
+            .FirstOrDefaultAsync(c => c.Id == serviceObject.CategoryId);
+
+        if (categoryObject == null)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 404,
+                message = "Category may be deleted by admin, contact administrator",
+                data = false,
+                STATUS = STATUS.NOT_FOUND
+            };
+        }
+
+        List<string> errors = new List<string>();
+        var recipt = await ReadFileAsync(request.Recipt, "Instapay", errors);
+
+        if (recipt == null || errors.Count > 0)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 400,
+                message = "Invalid receipt file",
+                data = false,
+                errors = errors,
+                STATUS = STATUS.NOT_FOUND
+            };
+        }
+
+        order.RemainingReceipt = recipt.Value.Content;
+        order.RemainingContentType = recipt.Value.ContentType;
+        order.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        try
+        {
+            _email.SendEmail(
+               customerObject.Email,
+               "إيصال إلكتروني لتأكيد دفع منصة المحاسب",
+               _templates.GenerateRemainingReceiptEmailTemplate("المحاسب",
+               $"{serviceObject.Name}",
+               $"{categoryObject.Name}",
+               serviceObject.Deposit,
+               serviceObject.Price - serviceObject.Deposit,
+               serviceObject.Price,
+               "ج.م"
+               )
+           );
+        }
+        catch (Exception e)
+        {
+            errors.Add(e.Message);
+            return new ApiResponse<bool>
+            {
+                code = 400,
+                message = "Exception happened while sending receipt, contact administrator to get your receipt",
+                data = false,
+                errors = errors,
+                STATUS = STATUS.BAD_REQUEST
+            };
+        }
+
+
+        return new ApiResponse<bool>
+        {
+            code = 200,
+            message = "Request payment completed successfully, we'll contact you if we have any issue with your paying",
+            data = true,
+            STATUS = STATUS.ACCEPTED
+        };
+    }
+
+    public async Task<ApiResponse<RequestDataModel>> GetRequestData(int Id, string accountId)
+    {
+        var requestObject = await _context.Requests
+            .Include(s => s.Service)
+            .FirstOrDefaultAsync(r => r.Id == Id
+            && r.CustomerId == accountId);
+
+        if (requestObject == null)
+        {
+            return new ApiResponse<RequestDataModel>
+            {
+                code = 404,
+                message = $"No request found with ID {Id} for authenticated user",
+                STATUS = STATUS.NOT_FOUND
+            };
+        }
+
+        bool isCompleted = requestObject.RemainingReceipt == null ? false : true;
+
+        string message = string.Empty;
+        if(!isCompleted)
+        {
+            message = $"Your Request {requestObject.OrderCode} is waiting for completing paying";
+        } else
+        {
+            message = $"Your Request {requestObject.OrderCode} is already paid successfully";
+        }
+
+        var response = new RequestDataModel
+        {
+            Id = requestObject.Id,
+            OrderCode = requestObject.OrderCode,
+            Price = requestObject.Service.Price,
+            Deposit = requestObject.Service.Deposit,
+            Remind = requestObject.Service.Price - requestObject.Service.Deposit,
+            isPaidComplete = isCompleted,
+            CreatedAt = requestObject.CreatedAt
+        };
+
+        return new ApiResponse<RequestDataModel>
+        {
+            code = 200,
+            message = message,
+            STATUS = STATUS.ACCEPTED,
+            data = response
+        };
+
     }
 }

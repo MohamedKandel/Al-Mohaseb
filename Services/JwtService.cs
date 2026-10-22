@@ -32,7 +32,12 @@ public class JwtService
 
             new Claim(
                 ClaimTypes.Role,
-                user?.Role?.RoleName
+                user.Role.RoleName
+            ),
+
+            new Claim(
+                ClaimTypes.Email,
+                user.Email
             ),
 
         };

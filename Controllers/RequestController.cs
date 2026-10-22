@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace Al_Mohaseb_API.Controllers
 {
@@ -58,7 +59,7 @@ namespace Al_Mohaseb_API.Controllers
         public async Task<IActionResult> ReadRequest([FromBody] ReadRequestModel model)
         {
             var result = await _service.ReadRequest(model);
-            switch(result)
+            switch (result)
             {
                 case STATUS.NOT_FOUND:
                     return NotFound(new ApiResponse<string>
@@ -99,7 +100,7 @@ namespace Al_Mohaseb_API.Controllers
         )
         {
             var baseUrl = $"{Request.Scheme}://{Request.Host}";
-            var result = await _service.GetCustomerOrdersAdmin(paginationParams,baseUrl,isSpam);
+            var result = await _service.GetCustomerOrdersAdmin(paginationParams, baseUrl, isSpam);
             return Ok(result);
         }
 
@@ -111,6 +112,30 @@ namespace Al_Mohaseb_API.Controllers
                 return NotFound();
 
             return File(thumbnail.Receipt, thumbnail.ContentType ?? "image/jpeg");
+        }
+
+        [Authorize]
+        [SwaggerOperation(
+            Description = "Upload the remaining receipt file"
+        )]
+        [HttpPatch("Request")]
+        public async Task<IActionResult> CompletePayment([FromForm] CompletePaymentRequest request)
+        {
+            var email = User.FindFirstValue(ClaimTypes.Email);
+            var result = await _service.CompletePayment(request, email);
+            return StatusCode(result.code, result);
+        }
+
+        [Authorize]
+        [SwaggerOperation(
+            Description = "Get specific request with ID for specific user"
+        )]
+        [HttpGet("Request/{Id}")]
+        public async Task<IActionResult> GetRequestData(int Id)
+        {
+            var accountID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _service.GetRequestData(Id,accountID);
+            return StatusCode(result.code,result);
         }
     }
 }

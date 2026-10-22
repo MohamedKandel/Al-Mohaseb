@@ -59,7 +59,7 @@ public class ContactUsService
         if (contact == null)
         {
             contact = new ContactUs { CreatedAt = now };
-            _context.ContactUs.Add(contact);        // INSERT
+            _context.ContactUs.Add(contact);
         }
 
         contact.Email = model.Email.Trim();
