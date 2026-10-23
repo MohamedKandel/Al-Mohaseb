@@ -29,9 +29,9 @@ public class CategoryService
         var category = new Category
         {
             Name = model.Name,
-            Thumbnail = await _files.ConvertToByteArray(model.Thumbnail),
+            Thumbnail = await _files.ConvertToByteArray(model.Thumbnail!),
             IsValid = true,
-            ContentType = model.Thumbnail.ContentType
+            ContentType = model.Thumbnail!.ContentType
         };
 
         _context.Categories.Add(category);

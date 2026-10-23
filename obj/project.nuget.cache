@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "096FBX74d5o=",
+  "dgSpecHash": "vXEdioFdYvc=",
   "success": true,
   "projectFilePath": "D:\\mohamed\\.NET\\APIs\\Al Mohaseb API\\Al Mohaseb API.csproj",
   "expectedPackageFiles": [
@@ -54,33 +54,8 @@
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\system.composition.typedparts\\9.0.0\\system.composition.typedparts.9.0.0.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\system.configuration.configurationmanager\\9.0.18\\system.configuration.configurationmanager.9.0.18.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\system.identitymodel.tokens.jwt\\8.19.2\\system.identitymodel.tokens.jwt.8.19.2.nupkg.sha512",
-    "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\system.security.cryptography.pkcs\\9.0.18\\system.security.cryptography.pkcs.9.0.18.nupkg.sha512",
+    "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\system.security.cryptography.pkcs\\10.0.13\\system.security.cryptography.pkcs.10.0.13.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\system.security.cryptography.protecteddata\\9.0.18\\system.security.cryptography.protecteddata.9.0.18.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1902",
-      "level": "Warning",
-      "message": "Package 'System.Security.Cryptography.Pkcs' 9.0.18 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-2fmv-rv2c-59x7",
-      "projectPath": "D:\\mohamed\\.NET\\APIs\\Al Mohaseb API\\Al Mohaseb API.csproj",
-      "warningLevel": 1,
-      "filePath": "D:\\mohamed\\.NET\\APIs\\Al Mohaseb API\\Al Mohaseb API.csproj",
-      "libraryId": "System.Security.Cryptography.Pkcs",
-      "targetGraphs": [
-        "net10.0"
-      ]
-    },
-    {
-      "code": "NU1903",
-      "level": "Warning",
-      "message": "Package 'System.Security.Cryptography.Pkcs' 9.0.18 has a known high severity vulnerability, https://github.com/advisories/GHSA-846f-f764-76mx",
-      "projectPath": "D:\\mohamed\\.NET\\APIs\\Al Mohaseb API\\Al Mohaseb API.csproj",
-      "warningLevel": 1,
-      "filePath": "D:\\mohamed\\.NET\\APIs\\Al Mohaseb API\\Al Mohaseb API.csproj",
-      "libraryId": "System.Security.Cryptography.Pkcs",
-      "targetGraphs": [
-        "net10.0"
-      ]
-    }
-  ]
+  "logs": []
 }
