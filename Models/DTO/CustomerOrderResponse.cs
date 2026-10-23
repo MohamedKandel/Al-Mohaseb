@@ -8,6 +8,7 @@ public class CustomerOrderResponse
     public string Code { get; set; } = string.Empty;
     public bool IsRead { get; set; }
     public string ReceiptUrl { get; set; } = string.Empty;
+    public string RemainingUrl { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public string Service { get; set; } = string.Empty;
     public decimal Price { get; set; }
@@ -17,4 +18,5 @@ public class CustomerOrderResponse
     public string Email { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public bool IsSpam { get; set; }
+    public List<DocumentsUploaded> Documents { get; set; } = new List<DocumentsUploaded>();
 }

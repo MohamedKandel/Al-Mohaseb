@@ -9,6 +9,6 @@ public class CustomerOrdersViewConfiguration : IEntityTypeConfiguration<Customer
     public void Configure(EntityTypeBuilder<CustomerOrdersView> builder)
     {
         builder.HasNoKey();
-        builder.ToView("CstOrders"); // use the real view name in your database
+        builder.ToView("CstOrders");
     }
 }

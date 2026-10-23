@@ -1,8 +1,10 @@
+using System.Security.Claims;
 using Al_Mohaseb_API.Models;
 using Al_Mohaseb_API.Models.DTO;
 using Al_Mohaseb_API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace Al_Mohaseb_API.Controllers
 {
@@ -45,9 +47,21 @@ namespace Al_Mohaseb_API.Controllers
         [HttpGet("Category")]
         public async Task<ActionResult<PagedResult<CategoryModelResponse>>> GetAllCategories([FromQuery] PaginationParams paginationParams)
         {
+            string role = User.FindFirstValue(ClaimTypes.Role)!;
             var baseUrl = $"{Request.Scheme}://{Request.Host}";
-            var result = await _service.GetAllCategories(paginationParams, baseUrl);
+            var result = await _service.GetAllCategories(paginationParams, baseUrl, role);
             return Ok(result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [SwaggerOperation(
+            Description = "Change validity of specific category by category ID"
+        )]
+        [HttpPatch("Status/{categoryID}")]
+        public async Task<IActionResult> UpdateStatus(int categoryID)
+        {
+            var result = await _service.ChangeValidity(categoryID);
+            return StatusCode(result.code, result);
         }
 
         [HttpGet("thumbnail/{id}")]

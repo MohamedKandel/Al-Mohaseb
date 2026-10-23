@@ -9,7 +9,7 @@ namespace Al_Mohaseb_API.Services;
 
 public class CategoryService
 {
-    private readonly AppDBContext? _context;
+    private readonly AppDBContext _context;
     private Files _files;
     public CategoryService(AppDBContext context)
     {
@@ -30,6 +30,7 @@ public class CategoryService
         {
             Name = model.Name,
             Thumbnail = await _files.ConvertToByteArray(model.Thumbnail),
+            IsValid = true,
             ContentType = model.Thumbnail.ContentType
         };
 
@@ -41,13 +42,23 @@ public class CategoryService
     }
 
     public async Task<PagedResult<CategoryModelResponse>> GetAllCategories(
-        PaginationParams paginationParams, string baseUrl
+        PaginationParams paginationParams, string baseUrl, string role
     )
     {
         var pageNumber = Math.Max(paginationParams.PageNumber, 1);
         var pageSize = Math.Clamp(paginationParams.PageSize, 1, 100);
 
         var query = _context.Categories.AsNoTracking();
+
+        switch(role)
+        {
+            case "Admin" :
+            break;
+                
+            default:
+                query = query.Where(c => c.IsValid);
+            break;
+        }
 
         var totalCount = await query.CountAsync();
 
@@ -59,6 +70,8 @@ public class CategoryService
             {
                 Id = c.Id,
                 Name = c.Name,
+                IsValid = c.IsValid,
+                count = c.Services.Count,
                 Services = c.Services
                     .Select(s => new ServiceModelResponse
                     {
@@ -107,5 +120,36 @@ public class CategoryService
                 ContentType = c.ContentType
             })
             .FirstOrDefaultAsync();
+    }
+
+    // change validity of category (admins only)
+    public async Task<ApiResponse<bool>> ChangeValidity(int categoryId)
+    {
+        var category = await _context.Categories
+            .FirstOrDefaultAsync(c => c.Id == categoryId);
+        
+        if(category == null)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 404,
+                STATUS = STATUS.NOT_FOUND,
+                message = "No category found with this ID"
+            };
+        }
+
+        bool newValidity = !category.IsValid;
+
+        category.IsValid = newValidity;
+        
+        await _context.SaveChangesAsync();
+
+        return new ApiResponse<bool>
+        {
+            code = 200,
+            message = $"Validaty of {category.Name} changed successfully",
+            data = newValidity,
+            STATUS = STATUS.ACCEPTED
+        };
     }
 }

@@ -334,8 +334,32 @@ public class RequestService
                 Price = d.Price,
                 Remind = d.Remind,
                 Service = d.Service,
-                ReceiptUrl = $"{baseUrl}/api/Request/thumbnail/{d.Id}"
+                ReceiptUrl = $"{baseUrl}/api/Request/DepoistRecipt/{d.Id}",
+                RemainingUrl = $"{baseUrl}/api/Request/RemainingRecipt/{d.Id}"
             }).ToListAsync();
+
+
+        var requestIds = items.Select(i => i.Id).ToList();
+
+        var uploaded = await _context.RequestDocuments
+            .AsNoTracking()
+            .Where(rd => requestIds.Contains(rd.RequestId))
+            .OrderBy(rd => rd.DocumentId)
+            .Select(rd => new { rd.Id, rd.RequestId, rd.Document.Name })
+            .ToListAsync();
+
+        var documentsByRequest = uploaded.ToLookup(x => x.RequestId);
+
+        foreach (var item in items)
+        {
+            item.Documents = documentsByRequest[item.Id]
+                .Select(x => new DocumentsUploaded
+                {
+                    Name = x.Name,
+                    Url = $"{baseUrl}/api/Request/RequestDocument/{x.RequestId}/{x.Id}"
+                })
+                .ToList();
+        }
 
         return new PagedResult<CustomerOrderResponse>
         {
@@ -354,7 +378,22 @@ public class RequestService
             .Select(c => new CustomerOrdersAdmin
             {
                 Receipt = c.Receipt,
-                ContentType = c.ContentType
+                ContentType = c.ContentType,
+                RemainingReceipt = c.RemainingReceipt,
+                RemainingContentType = c.RemainingContentType
+            })
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<RequestDocument?> GetDocumentAsync(int requestID, int id)
+    {
+        return await _context.RequestDocuments
+            .AsNoTracking()
+            .Where(rd => rd.RequestId == requestID && rd.Id == id)
+            .Select(rd => new RequestDocument
+            {
+                Content = rd.Content,
+                ContentType = rd.ContentType
             })
             .FirstOrDefaultAsync();
     }
@@ -521,10 +560,11 @@ public class RequestService
         bool isCompleted = requestObject.RemainingReceipt == null ? false : true;
 
         string message = string.Empty;
-        if(!isCompleted)
+        if (!isCompleted)
         {
             message = $"Your Request {requestObject.OrderCode} is waiting for completing paying";
-        } else
+        }
+        else
         {
             message = $"Your Request {requestObject.OrderCode} is already paid successfully";
         }
@@ -547,6 +587,7 @@ public class RequestService
             STATUS = STATUS.ACCEPTED,
             data = response
         };
-
     }
+
+
 }

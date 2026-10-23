@@ -17,7 +17,7 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         builder.Property(c => c.Name)
             .IsRequired()
-            .HasMaxLength(100); // NVARCHAR (Arabic names)
+            .HasMaxLength(100);
 
         builder.Property(c => c.Thumbnail)
             .HasColumnType("varbinary(max)");
@@ -25,6 +25,9 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
         builder.Property(c => c.ContentType)
             .IsRequired()
             .HasMaxLength(50);
+
+        builder.Property(c => c.IsValid)
+            .HasColumnType("BIT");
 
         builder.Property(c => c.CreatedAt)
             .HasColumnType("datetime2(3)")

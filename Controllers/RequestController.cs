@@ -104,7 +104,10 @@ namespace Al_Mohaseb_API.Controllers
             return Ok(result);
         }
 
-        [HttpGet("thumbnail/{id}")]
+        [SwaggerOperation(
+            Description = "Don't call this API, this is a helper API to only get the image meta data"
+        )]
+        [HttpGet("DepoistRecipt/{id}")]
         public async Task<IActionResult> GetThumbnail(int id)
         {
             var thumbnail = await _service.GetRequestAsync(id);
@@ -112,6 +115,32 @@ namespace Al_Mohaseb_API.Controllers
                 return NotFound();
 
             return File(thumbnail.Receipt, thumbnail.ContentType ?? "image/jpeg");
+        }
+
+        [SwaggerOperation(
+            Description = "Don't call this API, this is a helper API to only get the image meta data"
+        )]
+        [HttpGet("RemainingRecipt/{id}")]
+        public async Task<IActionResult> GetRemaining(int id)
+        {
+            var thumbnail = await _service.GetRequestAsync(id);
+            if (thumbnail?.RemainingReceipt == null)
+                return NotFound();
+
+            return File(thumbnail.RemainingReceipt, thumbnail.RemainingContentType ?? "image/jpeg");
+        }
+
+        [SwaggerOperation(
+            Description = "Don't call this API, this is a helper API to only get the image meta data"
+        )]
+        [HttpGet("RequestDocument/{requestId}/{id}")]
+        public async Task<IActionResult> GetDocumentsUploaded(int requestId,int id)
+        {
+            var thumbnail = await _service.GetDocumentAsync(requestId, id);
+            if (thumbnail?.Content == null)
+                return NotFound();
+
+            return File(thumbnail.Content, thumbnail.ContentType ?? "image/jpeg");
         }
 
         [Authorize]

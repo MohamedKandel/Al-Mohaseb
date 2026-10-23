@@ -146,6 +146,7 @@ builder.Services.AddScoped<DocumentService>();
 builder.Services.AddScoped<RequestService>();
 builder.Services.AddScoped<ContactUsService>();
 builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<CustomerService>();
 /*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();*/
 //////////////////////////////////
 var app = builder.Build();

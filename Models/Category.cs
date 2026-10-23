@@ -20,6 +20,9 @@ public class Category
     [Column("ContentType")]
     public string ContentType { get; set; } = string.Empty;
 
+    [Column("IsValid")]
+    public bool IsValid { get; set; }
+
     [Column("CreatedAt")]
     public DateTime CreatedAt { get; set; }
 
