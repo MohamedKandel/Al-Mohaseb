@@ -14,54 +14,54 @@ public class PaymentService
         _context = context;
     }
 
-    public async Task<ApiResponse<PaymentMethod>> AddPaymentData(PaymentModel model)
+    public async Task<ApiResponse<List<PaymentMethod>>> AddPaymentData(List<PaymentModel> models)
     {
-        var entity = await _context.PaymentMethods
-            .OrderBy(x => x.Id)
-            .FirstOrDefaultAsync();
-
-        var isUpdate = entity != null;
-
-        if (isUpdate)
+        if (models == null || models.Count == 0)
         {
-            entity!.Ipan = model.Ipan;
-            entity.accountName = model.accountName;
-            entity.notes = model.Notes;
-        }
-        else
-        {
-            entity = new PaymentMethod
+            return new ApiResponse<List<PaymentMethod>>
             {
-                Ipan = model.Ipan,
-                accountName = model.accountName,
-                notes = model.Notes
+                code = 400,
+                message = "Payment list is empty",
+                STATUS = STATUS.BAD_REQUEST // use whatever enum value you have
             };
-
-            _context.PaymentMethods.Add(entity);
         }
 
+        var entities = models.Select(m => new PaymentMethod
+        {
+            accountName = m.accountName,
+            Ipan = m.Ipan,
+            notes = m.Notes
+        }).ToList();
+
+        await _context.PaymentMethods.AddRangeAsync(entities);
         await _context.SaveChangesAsync();
 
-        return new ApiResponse<PaymentMethod>
+        return new ApiResponse<List<PaymentMethod>>
         {
             code = 200,
-            message = isUpdate
-                ? "Payment information updated successfully"
-                : "Payment information added successfully",
-            data = entity,
-            STATUS = STATUS.ACCEPTED
+            message = "Payment data added",
+            STATUS = STATUS.ACCEPTED,
+            data = entities
         };
     }
 
-    public async Task<ApiResponse<PaymentModel>> GetPaymentData()
+    public async Task<ApiResponse<List<PaymentMethod>>> GetPaymentData()
     {
-        var paymentObject = await _context.PaymentMethods
+        var payments = await _context.PaymentMethods
+            .AsNoTracking()
             .OrderBy(p => p.Id)
-            .FirstOrDefaultAsync();
+            .Select(pm => new PaymentMethod
+            {
+                Id = pm.Id,
+                accountName = pm.accountName,
+                Ipan = pm.Ipan,
+                notes = pm.notes
+            })
+            .ToListAsync();
 
-        if(paymentObject == null)
+        if (payments.Count == 0)
         {
-            return new ApiResponse<PaymentModel>
+            return new ApiResponse<List<PaymentMethod>>
             {
                 code = 404,
                 message = "No payment added yet",
@@ -69,17 +69,12 @@ public class PaymentService
             };
         }
 
-        return new ApiResponse<PaymentModel>
+        return new ApiResponse<List<PaymentMethod>>
         {
             code = 200,
             message = "Payment data",
-            data = new PaymentModel
-            {
-                Ipan = paymentObject.Ipan,
-                accountName = paymentObject.accountName,
-                Notes = paymentObject.notes
-            },
-            STATUS = STATUS.ACCEPTED
+            STATUS = STATUS.ACCEPTED,
+            data = payments
         };
     }
 }

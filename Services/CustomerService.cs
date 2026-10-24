@@ -39,6 +39,8 @@ public class CustomerService
                 FullName = c.FullName,
                 Email = c.Email,
                 Phone = c.Phone,
+                RoleID = c.RoleID,
+                Role = c.Role,
                 IsActive = c.IsActive,
                 IsSpam = c.IsSpam,
                 Country = c.Country,
@@ -79,6 +81,42 @@ public class CustomerService
             code = 200,
             message = newValue ? "Customer blocked successfully" :
                 "Customer unblocked successfully",
+            data = newValue
+        };
+    }
+
+    public async Task<ApiResponse<int>> ChangeRole(CustomerBlockModel model)
+    {
+        var user = await _context.CustomerViews
+            .FirstOrDefaultAsync(c => c.Id == model.AccountID);
+
+        if(user == null)
+        {
+            return new ApiResponse<int>
+            {
+                code = 404,
+                message = "No user found with this ID",
+                STATUS = STATUS.NOT_FOUND
+            };
+        }
+
+        int newValue = -1;
+        if(user.RoleID == 1)
+        {
+            newValue = 2;
+        } else
+        {
+            newValue = 1;
+        }
+
+        user.RoleID = newValue;
+        await _context.SaveChangesAsync();
+
+        return new ApiResponse<int>
+        {
+            code = 200,
+            message = "Role updated successfully",
+            STATUS = STATUS.ACCEPTED,
             data = newValue
         };
     }

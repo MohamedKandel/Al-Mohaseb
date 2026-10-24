@@ -31,5 +31,12 @@ namespace Al_Mohaseb_API.Controllers
             var result = await _service.BlockOrUnblock(model);
             return StatusCode(result.code, result);
         }
+
+        [HttpPatch("Roles")]
+        public async Task<IActionResult> UpdateRole([FromBody] CustomerBlockModel model)
+        {
+            var result = await _service.ChangeRole(model);
+            return StatusCode(result.code, result);
+        }
     }
 }

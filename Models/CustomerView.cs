@@ -8,6 +8,8 @@ public class CustomerView
     public string FullName { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string Phone { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+    public int RoleID { get; set; }
     public bool IsActive { get; set; }
     public bool IsSpam { get; set; }
     public string Country { get; set; } = string.Empty;

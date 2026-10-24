@@ -22,8 +22,8 @@ namespace Al_Mohaseb_API.Controllers
         [SwaggerOperation(
             Description = "Added an Payment information -authorized only for Admins-"
         )]
-        [HttpPut("Payment")]
-        public async Task<IActionResult> AddPaymentData([FromBody] PaymentModel model)
+        [HttpPost("Payment")]
+        public async Task<IActionResult> AddPaymentData([FromBody] List<PaymentModel> model)
         {
             var result = await _service.AddPaymentData(model);
             return StatusCode(result.code, result);

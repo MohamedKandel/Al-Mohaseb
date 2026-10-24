@@ -12,7 +12,9 @@ public class Role
     public int Id { get; set; }
 
     [Column("RoleName")]
-    public string RoleName { get; set; }
+    public string RoleName { get; set; } = string.Empty;
+    [Column("RoleAr")]
+    public string RoleAr { get; set; } = string.Empty;
 
     public ICollection<Account> Accounts { get; set; } = new List<Account>();
 }

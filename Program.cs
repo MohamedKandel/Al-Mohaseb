@@ -1,5 +1,6 @@
 using Al_Mohaseb_API.Common;
 using Al_Mohaseb_API.Data;
+using Al_Mohaseb_API.Models;
 using Al_Mohaseb_API.Services;
 using Encryptor;
 using Microsoft.EntityFrameworkCore;
@@ -131,6 +132,7 @@ builder.Services.AddScoped<RequestService>();
 builder.Services.AddScoped<ContactUsService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<ClientsService>();
 /*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();*/
 //////////////////////////////////
 
