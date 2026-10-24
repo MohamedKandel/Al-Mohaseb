@@ -1,4 +1,7 @@
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\Al Mohaseb API.exe
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\web.config
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\web.config
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\web.config
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\web.config
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\web.config
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\web.config
@@ -67,6 +70,21 @@ D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publ
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.staticwebassets.endpoints.json
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.Development.json
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.deps.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.runtimeconfig.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.staticwebassets.endpoints.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.Development.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.deps.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.runtimeconfig.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.staticwebassets.endpoints.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.Development.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.deps.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.runtimeconfig.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\Al Mohaseb API.staticwebassets.endpoints.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.Development.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\publish\appsettings.json
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\Al Mohaseb API.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\Al Mohaseb API.runtimeconfig.json
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\Al Mohaseb API.pdb
@@ -95,6 +113,7 @@ D:\mohamed\.NET\APIs\Al Mohaseb API\publish\Swashbuckle.AspNetCore.SwaggerGen.dl
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\Swashbuckle.AspNetCore.SwaggerUI.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\System.Configuration.ConfigurationManager.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\System.IdentityModel.Tokens.Jwt.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\System.Security.Cryptography.Pkcs.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\System.Security.Cryptography.ProtectedData.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\cs\Microsoft.Data.SqlClient.resources.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\de\Microsoft.Data.SqlClient.resources.dll
@@ -114,5 +133,6 @@ D:\mohamed\.NET\APIs\Al Mohaseb API\publish\runtimes\win\lib\net9.0\Microsoft.Da
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\publish\runtimes\win\lib\net10.0\System.Security.Cryptography.Pkcs.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\Encryptor.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\publish\Al Mohaseb API.deps.json

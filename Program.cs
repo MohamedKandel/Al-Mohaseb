@@ -9,7 +9,6 @@ using Microsoft.OpenApi;
 var builder = WebApplication.CreateBuilder(args);
 Security _security = Security.GetSecurity();
 
-
 const string ConnectionString = "ConnectionStrings:DefaultConnection";
 
 var encrypted = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -32,7 +31,10 @@ builder.Services.AddControllers();
 //register DBContexts
 registerDbContext<AppDBContext>();
 
-// Configure CORS for Android / mobile clients
+// Configure CORS.
+// NOTE: the web front end calls the API through the Vercel proxy (same-origin),
+// so CORS is only needed for the Android app and for local development.
+// Keep it open while you need mobile access; restrict it later if you want.
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -44,7 +46,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Swagger services
+// Swagger services (registered once)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -56,25 +58,19 @@ builder.Services.AddSwaggerGen(options =>
             Version = "v1"
         });
 
+    options.EnableAnnotations();
 
     options.AddSecurityDefinition(
         "Bearer",
         new OpenApiSecurityScheme
         {
             Name = "Authorization",
-
             Type = SecuritySchemeType.Http,
-
             Scheme = "bearer",
-
             BearerFormat = "JWT",
-
             In = ParameterLocation.Header,
-
-            Description =
-            "Enter JWT token only"
+            Description = "Enter JWT token only"
         });
-
 
     options.AddSecurityRequirement(document =>
     {
@@ -85,57 +81,45 @@ builder.Services.AddSwaggerGen(options =>
                     "Bearer",
                     document
                 ),
-
                 new List<string>()
             }
         };
     });
-
 });
-
-
 
 // auth
 builder.Services.AddAuthentication("Bearer")
 .AddJwtBearer("Bearer", options =>
 {
-
     var jwtKey = builder.Configuration["Jwt_Key"]
-    ?? throw new InvalidOperationException(
-        "JWT Key is not configured."
-    );
+        ?? throw new InvalidOperationException("JWT Key is not configured.");
 
     var jwtSigningKey = new SymmetricSecurityKey(
         Convert.FromBase64String(jwtKey)
     );
 
-    options.TokenValidationParameters =
-        new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer =
-                builder.Configuration["Jwt:Issuer"],
-            ValidAudience =
-                builder.Configuration["Jwt:Audience"],
-
-            IssuerSigningKey = jwtSigningKey
-        };
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        IssuerSigningKey = jwtSigningKey
+    };
 });
 
 builder.Services.AddAuthorization();
+
 //////////////////////////////////
-// register services 
+// register services
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddSingleton<IPasswordHasher>(new PasswordHasher(12));
 
 builder.Services.AddSingleton<IOtpHasher>(
     OtpHasher.FromBase64Secret(builder.Configuration["Security_OtpSecret"]!));
-
-builder.Services.AddSwaggerGen(o => o.EnableAnnotations());
 
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<EmailService>();
@@ -149,23 +133,20 @@ builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<CustomerService>();
 /*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();*/
 //////////////////////////////////
+
 var app = builder.Build();
 
-// Use CORS
-app.UseCors();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
+// Swagger available in every environment (single registration)
 app.UseSwagger();
 app.UseSwaggerUI();
 
-app.UseHttpsRedirection();
+// NOTE: app.UseHttpsRedirection() was removed on purpose.
+// The host serves the API over HTTP only, and redirecting to HTTPS breaks
+// requests forwarded by the Vercel proxy.
 
+app.UseCors();
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

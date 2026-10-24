@@ -30,7 +30,7 @@ namespace Al_Mohaseb_API.Controllers
             return StatusCode(result.code, result);
         }
 
-        [Authorize]
+       // [Authorize]
         [SwaggerOperation(
             Description = "Get contact us data which added by admin before"
         )]
