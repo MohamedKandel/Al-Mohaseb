@@ -26,7 +26,7 @@ namespace Al_Mohaseb_API.Controllers
         public async Task<IActionResult> RequestService([FromForm] RequestModelAdd model)
         {
             var accountIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var result = await _service.AddRequest(accountIdClaim, model);
+            var result = await _service.AddRequest(accountIdClaim!, model);
             switch (result.STATUS)
             {
                 case STATUS.NOT_FOUND:
@@ -89,7 +89,7 @@ namespace Al_Mohaseb_API.Controllers
         public async Task<ActionResult<PagedResult<CustomerOrdersView>>> GetAllCustomerOrders([FromQuery] PaginationParams paginationParams, [FromQuery] bool? completePaid)
         {
             var accountIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var result = await _service.GetCstOrders(paginationParams, accountIdClaim, completePaid);
+            var result = await _service.GetCstOrders(paginationParams, accountIdClaim!, completePaid);
             return Ok(result);
         }
 
@@ -155,7 +155,7 @@ namespace Al_Mohaseb_API.Controllers
         public async Task<IActionResult> CompletePayment([FromForm] CompletePaymentRequest request)
         {
             var email = User.FindFirstValue(ClaimTypes.Email);
-            var result = await _service.CompletePayment(request, email);
+            var result = await _service.CompletePayment(request, email!);
             return StatusCode(result.code, result);
         }
 
@@ -167,7 +167,7 @@ namespace Al_Mohaseb_API.Controllers
         public async Task<IActionResult> GetRequestData(int Id)
         {
             var accountID = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var result = await _service.GetRequestData(Id,accountID);
+            var result = await _service.GetRequestData(Id,accountID!);
             return StatusCode(result.code,result);
         }
     }
