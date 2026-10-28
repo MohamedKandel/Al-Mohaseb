@@ -8,9 +8,9 @@ public class CustomerOrdersAdmin
     public string Code { get; set; } = string.Empty;
     public bool IsRead { get; set; }
     public byte[]? Receipt { get; set; }
-    public string ContentType { get; set; } = string.Empty;
+    public string? ContentType { get; set; }
     public byte[]? RemainingReceipt { get; set; }
-    public string RemainingContentType { get; set; } = string.Empty;
+    public string? RemainingContentType { get; set; }
     public DateTime CreatedAt { get; set; }
     public string Service { get; set; } = string.Empty;
     public decimal Price { get; set; }

@@ -111,7 +111,11 @@ namespace Al_Mohaseb_API.Controllers
         public async Task<IActionResult> GetThumbnail(int id)
         {
             var thumbnail = await _service.GetRequestAsync(id);
-            if (thumbnail?.Receipt == null)
+            if(thumbnail == null)
+            {
+                return NotFound();
+            }
+            if (thumbnail.Receipt == null)
                 return NotFound();
 
             return File(thumbnail.Receipt, thumbnail.ContentType ?? "image/jpeg");
