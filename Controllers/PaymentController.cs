@@ -23,7 +23,7 @@ namespace Al_Mohaseb_API.Controllers
             Description = "Added an Payment information -authorized only for Admins-"
         )]
         [HttpPost("Payment")]
-        public async Task<IActionResult> AddPaymentData([FromBody] List<PaymentModel> model)
+        public async Task<IActionResult> AddPaymentData([FromBody] PaymentModel model)
         {
             var result = await _service.AddPaymentData(model);
             return StatusCode(result.code, result);
@@ -37,6 +37,22 @@ namespace Al_Mohaseb_API.Controllers
         public async Task<IActionResult> GetPaymentData()
         {
             var result = await _service.GetPaymentData();
+            return StatusCode(result.code, result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("Payment/{Id}")]
+        public async Task<IActionResult> Delete(int Id)
+        {
+            var result = await _service.DeletePayment(Id);
+            return StatusCode(result.code, result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet("AccountTypes")]
+        public async Task<IActionResult> GetAccountTypes()
+        {
+            var result = await _service.GetAccountTypes();
             return StatusCode(result.code, result);
         }
     }

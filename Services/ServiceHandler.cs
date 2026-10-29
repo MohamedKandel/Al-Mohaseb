@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.Intrinsics.Arm;
 using Al_Mohaseb_API.Common;
 using Al_Mohaseb_API.Data;
 using Al_Mohaseb_API.Models;
@@ -9,7 +10,7 @@ namespace Al_Mohaseb_API.Services;
 
 public class ServiceHandler
 {
-    private readonly AppDBContext? _context;
+    private readonly AppDBContext _context;
     private Files _files;
     public ServiceHandler(AppDBContext context)
     {
@@ -38,8 +39,8 @@ public class ServiceHandler
         {
             Name = model.Name,
             Description = model.Description,
-            Thumbnail = await _files.ConvertToByteArray(model.Thumbnail),
-            ContentType = model.Thumbnail.ContentType,
+            Thumbnail = await _files.ConvertToByteArray(model.Thumbnail!),
+            ContentType = model.Thumbnail!.ContentType,
             CategoryId = model.CategoryId,
             Price = model.Price,
             Deposit = model.Deposit,
@@ -51,6 +52,70 @@ public class ServiceHandler
         await _context.SaveChangesAsync();
 
         return STATUS.CREATED;
+    }
+
+    // delete service (admin only)
+    public async Task<ApiResponse<bool>> DeleteService(int serviceID)
+    {
+        var service = await _context.Services
+            .FirstOrDefaultAsync(s => s.Id == serviceID);
+
+        if (service == null)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 404,
+                STATUS = STATUS.NOT_FOUND,
+                message = "No Service found with this ID"
+            };
+        }
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+
+            var documents = await _context.Documents
+                .Where(d => d.ServiceId == serviceID)
+                .ToListAsync();
+
+            var requests = await _context.Requests
+                .Where(r => r.ServiceId == serviceID)
+                .ToListAsync();
+
+            var requestIds = requests.Select(r => r.Id).ToList();
+
+            var requestDocuments = await _context.RequestDocuments
+                .Where(rd => requestIds.Contains(rd.RequestId))
+                .ToListAsync();
+
+            _context.RequestDocuments.RemoveRange(requestDocuments);
+            _context.Requests.RemoveRange(requests);
+            _context.Documents.RemoveRange(documents);
+            _context.Services.Remove(service);
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return new ApiResponse<bool>
+            {
+                code = 200,
+                STATUS = STATUS.ACCEPTED,
+                message = "Service and all related requests and documents deleted",
+                data = true
+            };
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+
+            return new ApiResponse<bool>
+            {
+                code = 500,
+                STATUS = STATUS.INVALID,
+                message = $"Failed to delete service: {ex.Message}"
+            };
+        }
     }
 
     public async Task<PagedResult<ServiceModelResponse>> GetAllServices(
@@ -68,7 +133,8 @@ public class ServiceHandler
             .OrderBy(s => s.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .Where(s => s.CategoryId == CategoryID)
+            .Where(s => s.CategoryId == CategoryID
+                && s.Category!.IsValid)
             .Select(s => new ServiceModelResponse
             {
                 Id = s.Id,

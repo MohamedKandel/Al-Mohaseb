@@ -30,7 +30,7 @@ namespace Al_Mohaseb_API.Controllers
             return StatusCode(result.code, result);
         }
 
-       // [Authorize]
+        // [Authorize]
         [SwaggerOperation(
             Description = "Get contact us data which added by admin before"
         )]
@@ -38,7 +38,7 @@ namespace Al_Mohaseb_API.Controllers
         public async Task<IActionResult> GetContactUs()
         {
             var result = await _service.GetContactData();
-            switch(result.STATUS)
+            switch (result.STATUS)
             {
                 case STATUS.NOT_FOUND:
                     return NotFound(new ApiResponse<string>
@@ -56,6 +56,22 @@ namespace Al_Mohaseb_API.Controllers
                 default:
                     return BadRequest();
             }
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("Location/{Id}")]
+        public async Task<IActionResult> DeleteLocationById(int Id)
+        {
+            var result = await _service.DeleteLocation(Id);
+            return StatusCode(result.code, result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("Phone/{Id}")]
+        public async Task<IActionResult> DeletePhoneById(int Id)
+        {
+            var result = await _service.DeletePhone(Id);
+            return StatusCode(result.code, result);
         }
     }
 }

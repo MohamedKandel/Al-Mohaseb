@@ -17,7 +17,7 @@ public class CountryConfiguration : IEntityTypeConfiguration<Country>
 
         builder.Property(c => c.CountryName)
             .IsRequired()
-            .HasMaxLength(50); // NVARCHAR (Arabic names)
+            .HasMaxLength(50);
 
         builder.HasIndex(c => c.CountryName)
             .IsUnique()

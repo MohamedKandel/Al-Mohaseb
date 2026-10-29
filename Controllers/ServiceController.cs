@@ -18,6 +18,14 @@ namespace Al_Mohaseb_API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
+        [HttpDelete("Service/{ServiceID}")]
+        public async Task<IActionResult> Delete(int ServiceID)
+        {
+            var result = await _service.DeleteService(ServiceID);
+            return StatusCode(result.code, result);
+        }
+
+        [Authorize(Roles = "Admin")]
         [HttpPost("Service")]
         public async Task<IActionResult> AddService([FromForm] ServiceModelAdd model)
         {

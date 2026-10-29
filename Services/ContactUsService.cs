@@ -15,6 +15,60 @@ public class ContactUsService
         _context = context;
     }
 
+    public async Task<ApiResponse<bool>> DeleteLocation(int locationId)
+    {
+        var location = await _context.Locations
+            .FirstOrDefaultAsync(l => l.Id == locationId);
+
+        if(location == null)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 404,
+                message = "Location not found with this ID",
+                STATUS = STATUS.NOT_FOUND,
+                data = false
+            };
+        }
+
+        _context.Locations.Remove(location);
+        await _context.SaveChangesAsync();
+        return new ApiResponse<bool>
+        {
+            code = 200,
+            message = "Location deleted successfully",
+            STATUS = STATUS.ACCEPTED,
+            data = true
+        };
+    }
+
+    public async Task<ApiResponse<bool>> DeletePhone(int phoneId)
+    {
+        var phone = await _context.AdminPhones
+            .FirstOrDefaultAsync(l => l.Id == phoneId);
+
+        if(phone == null)
+        {
+            return new ApiResponse<bool>
+            {
+                code = 404,
+                message = "Phone not found with this ID",
+                STATUS = STATUS.NOT_FOUND,
+                data = false
+            };
+        }
+
+        _context.AdminPhones.Remove(phone);
+        await _context.SaveChangesAsync();
+        return new ApiResponse<bool>
+        {
+            code = 200,
+            message = "Phone deleted successfully",
+            STATUS = STATUS.ACCEPTED,
+            data = true
+        };
+    }
+    
     public async Task<ApiResponse<ContactUsModelResponse>> Add(ContactUsModelAdd model)
     {
         var errors = new List<string>();
@@ -151,15 +205,17 @@ public class ContactUsService
             Phones = data.AdminPhones
             .Select(p => new AdminPhonesModel
             {
+                Id = p.Id,
                 Phone = p.Phone,
-                Name = p.PhoneName
+                Name = p.PhoneName!
             }).ToList(),
             Locations = data.Locations
             .Select(l => new LocationsModelAdd
             {
+                Id = l.Id,
                 Address = l.Address,
                 LocationName = l.LocationName,
-                mapUrl = l.AddressUrl
+                mapUrl = l.AddressUrl!
             }).ToList(),
             UpdatedAt = data.UpdatedAt
         };

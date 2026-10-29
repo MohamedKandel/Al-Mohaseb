@@ -27,6 +27,7 @@ public class AppDBContext : DbContext
     public DbSet<PaymentMethod> PaymentMethods { get; set; }
     public DbSet<CustomerView> CustomerViews { get; set; }
     public DbSet<Clients> Clients { get; set; }
+    public DbSet<AccountTypes> AccountTypes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

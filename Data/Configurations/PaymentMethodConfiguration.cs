@@ -12,6 +12,12 @@ public class PaymentConfiguration : IEntityTypeConfiguration<PaymentMethod>
         
         builder.HasKey(p => p.Id).HasName("PK_PaymentMethods");
 
+        builder.HasOne(p => p.AccountTypes)
+            .WithMany(ac => ac.payments)
+            .HasForeignKey(p => p.AccType)
+            .HasConstraintName("fk_PaymentMethods_AccountTypes")
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Property(p => p.Id)
             .ValueGeneratedOnAdd();
 
@@ -28,5 +34,9 @@ public class PaymentConfiguration : IEntityTypeConfiguration<PaymentMethod>
         builder.Property(p => p.notes)
             .IsRequired(false)
             .HasColumnName("notes");
+
+        builder.Property(p => p.AccType)
+            .IsRequired(true)
+            .HasColumnName("AccType");
     }
 }
