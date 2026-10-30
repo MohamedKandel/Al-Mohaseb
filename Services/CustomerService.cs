@@ -85,14 +85,14 @@ public class CustomerService
         };
     }
 
-    public async Task<ApiResponse<int>> ChangeRole(CustomerBlockModel model)
+    public async Task<ApiResponse<string>> ChangeRole(CustomerBlockModel model)
     {
-        var user = await _context.CustomerViews
+        var user = await _context.Accounts
             .FirstOrDefaultAsync(c => c.Id == model.AccountID);
 
         if(user == null)
         {
-            return new ApiResponse<int>
+            return new ApiResponse<string>
             {
                 code = 404,
                 message = "No user found with this ID",
@@ -101,7 +101,7 @@ public class CustomerService
         }
 
         int newValue = -1;
-        if(user.RoleID == 1)
+        if(user.RoleId == 1)
         {
             newValue = 2;
         } else
@@ -109,15 +109,19 @@ public class CustomerService
             newValue = 1;
         }
 
-        user.RoleID = newValue;
+        user.RoleId = newValue;
+
+        var RoleName = await _context.Roles
+            .FirstOrDefaultAsync(r => r.Id == newValue);
+
         await _context.SaveChangesAsync();
 
-        return new ApiResponse<int>
+        return new ApiResponse<string>
         {
             code = 200,
-            message = "Role updated successfully",
+            message = $"Role updated to {RoleName!.RoleAr} successfully",
             STATUS = STATUS.ACCEPTED,
-            data = newValue
+            data = RoleName!.RoleAr
         };
     }
 

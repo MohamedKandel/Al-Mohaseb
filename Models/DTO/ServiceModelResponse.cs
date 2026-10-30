@@ -9,6 +9,7 @@ public class ServiceModelResponse
     public string Url { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public decimal Price { get; set; }
+    public int count { get; set; }
     public decimal Deposit { get; set; }
     public decimal Remind { get; set; }
     public List<DocumentModelResponse> Documents { get; set; } = new List<DocumentModelResponse>();

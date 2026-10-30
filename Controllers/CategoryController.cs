@@ -45,11 +45,11 @@ namespace Al_Mohaseb_API.Controllers
 
         [Authorize]
         [HttpGet("Category")]
-        public async Task<ActionResult<PagedResult<CategoryModelResponse>>> GetAllCategories([FromQuery] PaginationParams paginationParams)
+        public async Task<ActionResult<PagedResult<CategoryModelResponse>>> GetAllCategories([FromQuery] PaginationParams paginationParams, [FromQuery] bool? isValid)
         {
             string role = User.FindFirstValue(ClaimTypes.Role)!;
             var baseUrl = $"{Request.Scheme}://{Request.Host}";
-            var result = await _service.GetAllCategories(paginationParams, baseUrl, role);
+            var result = await _service.GetAllCategories(paginationParams, baseUrl, role, isValid);
             return Ok(result);
         }
 

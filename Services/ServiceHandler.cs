@@ -143,6 +143,7 @@ public class ServiceHandler
                 Price = s.Price,
                 Deposit = s.Deposit,
                 Remind = s.Price - s.Deposit,
+                count = s.Documents.Count(d => d.IsValid),
                 Documents = s.Documents
                     .Where(d => d.IsValid && d.ServiceId == s.Id)
                     .Select(d => new DocumentModelResponse

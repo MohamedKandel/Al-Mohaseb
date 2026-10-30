@@ -334,8 +334,12 @@ public class RequestService
                 Price = d.Price,
                 Remind = d.Remind,
                 Service = d.Service,
-                ReceiptUrl = $"{baseUrl}/api/Request/DepoistRecipt/{d.Id}",
-                RemainingUrl = $"{baseUrl}/api/Request/RemainingRecipt/{d.Id}"
+                ReceiptUrl = d.Receipt != null ?
+                    $"{baseUrl}/api/Request/DepoistRecipt/{d.Id}"
+                    : null,
+                RemainingUrl = d.RemainingReceipt != null ?
+                    $"{baseUrl}/api/Request/RemainingRecipt/{d.Id}"
+                    : null
             }).ToListAsync();
 
 

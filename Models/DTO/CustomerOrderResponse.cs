@@ -7,8 +7,8 @@ public class CustomerOrderResponse
     public int Id { get; set; }
     public string Code { get; set; } = string.Empty;
     public bool IsRead { get; set; }
-    public string ReceiptUrl { get; set; } = string.Empty;
-    public string RemainingUrl { get; set; } = string.Empty;
+    public string? ReceiptUrl { get; set; } = string.Empty;
+    public string? RemainingUrl { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public string Service { get; set; } = string.Empty;
     public decimal Price { get; set; }

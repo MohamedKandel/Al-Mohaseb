@@ -42,7 +42,7 @@ public class CategoryService
     }
 
     public async Task<PagedResult<CategoryModelResponse>> GetAllCategories(
-        PaginationParams paginationParams, string baseUrl, string role
+        PaginationParams paginationParams, string baseUrl, string role, bool? isValid
     )
     {
         var pageNumber = Math.Max(paginationParams.PageNumber, 1);
@@ -50,14 +50,18 @@ public class CategoryService
 
         var query = _context.Categories.AsNoTracking();
 
-        switch(role)
+        switch (role)
         {
-            case "Admin" :
-            break;
-                
+            case "Admin":
+                if (isValid.HasValue)
+                {
+                    query = query.Where(c => c.IsValid == isValid);
+                }
+                break;
+
             default:
                 query = query.Where(c => c.IsValid);
-            break;
+                break;
         }
 
         var totalCount = await query.CountAsync();
@@ -127,8 +131,8 @@ public class CategoryService
     {
         var category = await _context.Categories
             .FirstOrDefaultAsync(c => c.Id == categoryId);
-        
-        if(category == null)
+
+        if (category == null)
         {
             return new ApiResponse<bool>
             {
@@ -141,7 +145,7 @@ public class CategoryService
         bool newValidity = !category.IsValid;
 
         category.IsValid = newValidity;
-        
+
         await _context.SaveChangesAsync();
 
         return new ApiResponse<bool>
