@@ -29,7 +29,7 @@ namespace Al_Mohaseb_API.Controllers
             return StatusCode(result.code, result);
         }
 
-        [Authorize]
+        //[Authorize]
         [HttpGet("Clients")]
         public async Task<ActionResult<PagedResult<GetClientsModel>>> GetAllClients([FromQuery] PaginationParams paginationParams)
         {

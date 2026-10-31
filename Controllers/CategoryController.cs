@@ -43,7 +43,7 @@ namespace Al_Mohaseb_API.Controllers
             }
         }
 
-        [Authorize]
+        //[Authorize]
         [HttpGet("Category")]
         public async Task<ActionResult<PagedResult<CategoryModelResponse>>> GetAllCategories([FromQuery] PaginationParams paginationParams, [FromQuery] bool? isValid)
         {
