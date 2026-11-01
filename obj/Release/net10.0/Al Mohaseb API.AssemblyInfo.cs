@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Al Mohaseb API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e7a6da9b9e22b3389e7c941dfe0b39ef51dee870")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+59756150a45cf13e5636a9e37b6c201c94da6a61")]
 [assembly: System.Reflection.AssemblyProductAttribute("Al Mohaseb API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Al Mohaseb API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

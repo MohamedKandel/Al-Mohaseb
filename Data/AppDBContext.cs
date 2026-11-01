@@ -28,6 +28,7 @@ public class AppDBContext : DbContext
     public DbSet<CustomerView> CustomerViews { get; set; }
     public DbSet<Clients> Clients { get; set; }
     public DbSet<AccountTypes> AccountTypes { get; set; }
+    public DbSet<Validity> Validity { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

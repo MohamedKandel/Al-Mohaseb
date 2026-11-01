@@ -217,7 +217,7 @@ public class ContactUsService
                 LocationName = l.LocationName,
                 mapUrl = l.AddressUrl!
             }).ToList(),
-            UpdatedAt = data.UpdatedAt
+            UpdatedAt = DateTime.SpecifyKind(data.UpdatedAt, DateTimeKind.Utc) //data.UpdatedAt
         };
 
         return new ApiResponse<ContactUsModel>

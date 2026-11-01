@@ -133,6 +133,7 @@ builder.Services.AddScoped<ContactUsService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<ClientsService>();
+builder.Services.AddScoped<ValidityService>();
 /*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();*/
 //////////////////////////////////
 

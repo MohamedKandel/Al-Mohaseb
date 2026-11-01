@@ -185,7 +185,7 @@ public class AuthService
             return STATUS.EXPIRED;
         }
 
-        bool isValid = _otpHasher.Verify(request.Otp, storedHashed.OTP, OtpContext(storedHashed));
+        bool isValid = _otpHasher.Verify(request.Otp, storedHashed.OTP!, OtpContext(storedHashed));
 
         if (isValid)
         {
