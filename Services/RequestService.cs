@@ -286,8 +286,8 @@ public class RequestService
                 Category = c.Category,
                 Service = c.Service,
                 RequestID = c.RequestID,
-                CreatedAt = c.CreatedAt,
-                UpdatedAt = c.UpdatedAt,
+                CreatedAt = DateTime.SpecifyKind(c.CreatedAt, DateTimeKind.Utc), //c.CreatedAt,
+                UpdatedAt = DateTime.SpecifyKind(c.UpdatedAt, DateTimeKind.Utc), //c.UpdatedAt,
                 Price = c.Price,
                 IsPaidComplete = c.IsPaidComplete
             }).ToListAsync();
@@ -325,7 +325,7 @@ public class RequestService
                 Id = d.Id,
                 Name = d.Name,
                 Code = d.Code,
-                CreatedAt = d.CreatedAt,
+                CreatedAt = DateTime.SpecifyKind(d.CreatedAt, DateTimeKind.Utc), //d.CreatedAt,
                 Deposit = d.Deposit,
                 Email = d.Email,
                 IsRead = d.IsRead,
@@ -581,7 +581,8 @@ public class RequestService
             Deposit = requestObject.Service.Deposit,
             Remind = requestObject.Service.Price - requestObject.Service.Deposit,
             isPaidComplete = isCompleted,
-            CreatedAt = requestObject.CreatedAt
+            CreatedAt = DateTime.SpecifyKind(requestObject.CreatedAt, DateTimeKind.Utc) //requestObject.CreatedAt
+            
         };
 
         return new ApiResponse<RequestDataModel>
