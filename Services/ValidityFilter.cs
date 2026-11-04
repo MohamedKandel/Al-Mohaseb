@@ -32,7 +32,7 @@ public class ValidityFilter : IAsyncActionFilter
             ctx.Result = new ObjectResult(new ApiResponse<ValidityModel?>
             {
                 code = 503,
-                message = record.message,
+                message = record.message!,
                 STATUS = STATUS.INACTIVE,
                 data = new ValidityModel
                 {
