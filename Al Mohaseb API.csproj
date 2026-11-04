@@ -7,7 +7,13 @@
     <RootNamespace>Al_Mohaseb_API</RootNamespace>
     <UserSecretsId>3e243911-509a-4a83-b0a8-cf9fd30228b4</UserSecretsId>
   </PropertyGroup>
-
+  <ItemGroup>
+    <Compile Remove="publish\**" />
+    <Content Remove="publish\**" />
+    <EmbeddedResource Remove="publish\**" />
+    <None Remove="publish\**" />
+  </ItemGroup>
+  
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />

@@ -1,12 +1,12 @@
 using Al_Mohaseb_API.Models.DTO;
 using Al_Mohaseb_API.Services;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Al_Mohaseb_API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [SkipValidity]
     public class ValidityController : ControllerBase
     {
         private readonly ValidityService _validityService;

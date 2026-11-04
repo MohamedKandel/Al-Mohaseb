@@ -122,6 +122,8 @@ builder.Services.AddSingleton<IPasswordHasher>(new PasswordHasher(12));
 builder.Services.AddSingleton<IOtpHasher>(
     OtpHasher.FromBase64Secret(builder.Configuration["Security_OtpSecret"]!));
 
+builder.Services.AddControllers(o => o.Filters.Add<ValidityFilter>());
+
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<AuthService>();

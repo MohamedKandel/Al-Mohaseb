@@ -23,7 +23,6 @@ public class RequestService
         _templates = EmailTemplates.GetTemplates();
         _email = email;
     }
-
     /// <summary>
     /// Creates a request for the customer identified by <paramref name="accountId"/>
     /// (taken from the token) and stores the InstaPay deposit receipt together with
@@ -582,7 +581,7 @@ public class RequestService
             Remind = requestObject.Service.Price - requestObject.Service.Deposit,
             isPaidComplete = isCompleted,
             CreatedAt = DateTime.SpecifyKind(requestObject.CreatedAt, DateTimeKind.Utc) //requestObject.CreatedAt
-            
+
         };
 
         return new ApiResponse<RequestDataModel>

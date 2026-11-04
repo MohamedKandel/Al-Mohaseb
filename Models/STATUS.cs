@@ -10,5 +10,6 @@ public enum STATUS
     ACCEPTED,
     EXPIRED,
     NOT_VERIFIED,
-    WEAK_PASSWORD
+    WEAK_PASSWORD,
+    INACTIVE,
 }
