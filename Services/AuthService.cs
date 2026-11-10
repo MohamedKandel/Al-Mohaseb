@@ -98,7 +98,7 @@ public class AuthService
                 data = STATUS.INVALID
             };
         }
-        
+
         if (!_security.PasswordValidation(request.password))
         {
             string errors = string.Empty;
@@ -115,7 +115,7 @@ public class AuthService
             };
         }
 
-        
+
 
         account.Password = _passwordHasher.Hash(request.password);
         await _context.SaveChangesAsync();
@@ -197,6 +197,30 @@ public class AuthService
             return STATUS.ACCEPTED;
         }
         return STATUS.INVALID;
+    }
+
+    public async Task<STATUS> Logout(string accountId, string jti, DateTime expiresAtUtc)
+    {
+        if (!await _context.RevokedTokens.AnyAsync(x => x.Jti == jti))
+        {
+            _context.RevokedTokens.Add(new RevokedTokens
+            {
+                Jti = jti,
+                AccountId = accountId,
+                ExpiresAt = expiresAtUtc,
+                RevokedAt = DateTime.UtcNow
+            });
+
+            try { await _context.SaveChangesAsync(); }
+            catch (DbUpdateException) { /* double-tap logout: already revoked */ }
+        }
+
+        // housekeeping: expired tokens are rejected by ValidateLifetime anyway
+        await _context.RevokedTokens
+            .Where(x => x.ExpiresAt < DateTime.UtcNow)
+            .ExecuteDeleteAsync();
+
+        return STATUS.ACCEPTED;
     }
 
     public async Task<ApiResponse<STATUS>> Register(RegisterRequest request)

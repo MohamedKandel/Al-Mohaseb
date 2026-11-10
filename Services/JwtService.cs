@@ -21,6 +21,11 @@ public class JwtService
         var claims = new List<Claim>
         {
             new Claim(
+                JwtRegisteredClaimNames.Jti, 
+                Guid.NewGuid().ToString()
+            ),
+
+            new Claim(
                 ClaimTypes.NameIdentifier,
                 user.Id
             ),
@@ -32,7 +37,7 @@ public class JwtService
 
             new Claim(
                 ClaimTypes.Role,
-                user.Role.RoleName
+                user.Role!.RoleName
             ),
 
             new Claim(
@@ -68,7 +73,7 @@ public class JwtService
 
             expires: DateTime.UtcNow.AddMinutes(
                 int.Parse(
-                    _config["Jwt:ExpireMinutes"]
+                    _config["Jwt:ExpireMinutes"]!
                 )
             ),
 

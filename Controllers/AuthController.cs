@@ -1,7 +1,10 @@
 using System;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using Al_Mohaseb_API.Models;
 using Al_Mohaseb_API.Models.DTO;
 using Al_Mohaseb_API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
@@ -61,6 +64,35 @@ public class AuthController : ControllerBase
                 return BadRequest();
         }
     }
+
+    [Authorize]
+    [SkipValidity] // so users can still log out while the platform is in the "invalid" state (503)
+    [HttpPost("Logout")]
+    public async Task<IActionResult> Logout()
+    {
+        var accountId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var header = Request.Headers.Authorization.ToString();
+        var token = header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+            ? header[7..].Trim() : null;
+
+        if (accountId is null || string.IsNullOrEmpty(token))
+            return Unauthorized(new ApiResponse<string>
+            {
+                code = 401,
+                message = "Token is invalid or expired"
+            });
+
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+        await _service.Logout(accountId, jwt.Id, jwt.ValidTo);
+
+        return Ok(new ApiResponse<string>
+        {
+            code = 200,
+            message = "Logged out successfully"
+        });
+    }
+
 
     [HttpPost("ResetPassword")]
     public async Task<IActionResult> ResetPassword([FromBody] LoginRequest request)

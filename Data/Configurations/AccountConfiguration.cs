@@ -58,5 +58,12 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
             .HasForeignKey(a => a.RoleId)
             .HasConstraintName("FK_Accounts_Roles_RoleId")
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Account (1) -> RevokedTokens (many)
+        builder.HasMany(a => a.RevokedTokens)
+            .WithOne(r => r.Account)
+            .HasForeignKey(r => r.AccountId)
+            .HasConstraintName("FK_RevokedTokens_Accounts_AccountId")
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

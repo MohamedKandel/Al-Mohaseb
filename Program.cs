@@ -1,8 +1,11 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using Al_Mohaseb_API.Common;
 using Al_Mohaseb_API.Data;
 using Al_Mohaseb_API.Models;
 using Al_Mohaseb_API.Services;
 using Encryptor;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -109,6 +112,21 @@ builder.Services.AddAuthentication("Bearer")
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = jwtSigningKey
     };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async ctx =>
+        {
+            var jti = ctx.Principal?.FindFirstValue(JwtRegisteredClaimNames.Jti);
+            if (jti is null)
+                return;
+
+            var db = ctx.HttpContext.RequestServices.GetRequiredService<AppDBContext>();
+            var revoked = await db.RevokedTokens.AsNoTracking().AnyAsync(x => x.Jti == jti);
+            if (revoked)
+                ctx.Fail("Token has been revoked");
+        }
+    };
 });
 
 builder.Services.AddAuthorization();
@@ -136,6 +154,7 @@ builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<ClientsService>();
 builder.Services.AddScoped<ValidityService>();
+builder.Services.AddHostedService<RevokedTokensCleanupService>();
 /*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();*/
 //////////////////////////////////
 

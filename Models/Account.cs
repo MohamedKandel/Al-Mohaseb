@@ -40,4 +40,5 @@ public class Account
     public Role? Role { get; set; } = null;
 
     public Customer? Customer { get; set; } = null;
+    public ICollection<RevokedTokens> RevokedTokens { get; set; } = new List<RevokedTokens>();
 }
