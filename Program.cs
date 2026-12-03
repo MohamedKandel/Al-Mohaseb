@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using Al_Mohaseb_API.Common;
 using Al_Mohaseb_API.Data;
 using Al_Mohaseb_API.Models;
@@ -95,7 +96,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddAuthentication("Bearer")
 .AddJwtBearer("Bearer", options =>
 {
-    var jwtKey = builder.Configuration["Jwt_Key"]
+    var jwtKey = builder.Configuration["Jwt:Key"]
         ?? throw new InvalidOperationException("JWT Key is not configured.");
 
     var jwtSigningKey = new SymmetricSecurityKey(
@@ -138,7 +139,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IPasswordHasher>(new PasswordHasher(12));
 
 builder.Services.AddSingleton<IOtpHasher>(
-    OtpHasher.FromBase64Secret(builder.Configuration["Security_OtpSecret"]!));
+    OtpHasher.FromBase64Secret(builder.Configuration["Security:OtpSecret"]!));
 
 builder.Services.AddControllers(o => o.Filters.Add<ValidityFilter>());
 

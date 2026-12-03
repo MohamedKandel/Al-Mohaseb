@@ -20,8 +20,8 @@ public class EmailService
     {
         _security = Security.GetSecurity();
 
-        string email = _security.Decrypt(_config["EmailSettings_FromEmail"],"EmailService:EmailEncryptionKey");
-        string password = _security.Decrypt(_config["EmailSettings_Password"],"EmailService:EmailEncryptionKey");
+        string email = _security.Decrypt(_config["EmailSettings:FromEmail"],"EmailService:EmailEncryptionKey");
+        string password = _security.Decrypt(_config["EmailSettings:Password"],"EmailService:EmailEncryptionKey");
 
         return (email,password);
     }

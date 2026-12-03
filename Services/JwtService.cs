@@ -47,7 +47,7 @@ public class JwtService
 
         };
 
-        var jwtKey = _config["Jwt_Key"]
+        var jwtKey = _config["Jwt:Key"]
             ?? throw new InvalidOperationException(
                 "JWT Key is not configured."
             );
