@@ -67,7 +67,7 @@ public class FileStorage
     /// Validates and saves the file under a random GUID name.
     /// Returns the relative path (e.g. "2026/12/3f9a...c1.jpg") to store in the database.
     /// </summary>
-    public async Task<string> SaveAsync(IFormFile file)
+    public async Task<string> له(IFormFile file)
     {
         if (file == null || file.Length == 0)
             throw new FileValidationException("الملف فارغ");

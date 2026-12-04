@@ -14,13 +14,10 @@ public class AppDBContext : DbContext
     public DbSet<Country> Countries { get; set; } = null!;
     public DbSet<City> Cities { get; set; } = null!;
     public DbSet<Role> Roles { get; set; } = null!;
-    /*public DbSet<Category> Categories { get; set; }
-    public DbSet<Service> Services { get; set; }
-    public DbSet<Documents> Documents { get; set; }
-    public DbSet<Request> Requests { get; set; }
-    public DbSet<RequestDocument> RequestDocuments { get; set; }
-    public DbSet<CustomerOrdersView> CstOrders { get; set; }
-    public DbSet<CustomerOrdersAdmin> OrdersAdmin { get; set; }*/
+    public DbSet<CatalogNode> CatalogNodes { get; set; } = null!;
+    public DbSet<Document> Documents { get; set; } = null!;
+    public DbSet<ServiceRequest> ServiceRequests { get; set; } = null!;
+    public DbSet<RequestFile> RequestFiles { get; set; } = null!;
     public DbSet<ContactUs> ContactUs { get; set; }
     public DbSet<AdminPhone> AdminPhones { get; set; }
     public DbSet<Location> Locations { get; set; }
