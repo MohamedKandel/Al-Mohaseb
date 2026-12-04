@@ -32,6 +32,6 @@ public class Customer
     [ForeignKey(nameof(CityId))]
     public City City { get; set; } = null!;
 
-    public ICollection<Request> Requests { get; set; } = new List<Request>();
-    public ICollection<RequestDocument> RequestDocuments { get; set; } = new List<RequestDocument>();
+    /*public ICollection<Request> Requests { get; set; } = new List<Request>();
+    public ICollection<RequestDocument> RequestDocuments { get; set; } = new List<RequestDocument>();*/
 }

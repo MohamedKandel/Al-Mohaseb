@@ -146,10 +146,10 @@ builder.Services.AddControllers(o => o.Filters.Add<ValidityFilter>());
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<AuthService>();
-builder.Services.AddScoped<CategoryService>();
+/*builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ServiceHandler>();
 builder.Services.AddScoped<DocumentService>();
-builder.Services.AddScoped<RequestService>();
+builder.Services.AddScoped<RequestService>();*/
 builder.Services.AddScoped<ContactUsService>();
 builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<CustomerService>();
