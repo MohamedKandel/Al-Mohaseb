@@ -23,4 +23,5 @@ public class CatalogNode
     // Only meaningful when NodeType == Service
     public ICollection<Document> Documents { get; set; } = new List<Document>();
     public ICollection<ServiceRequest> ServiceRequests { get; set; } = new List<ServiceRequest>();
+    public IEnumerable<Reviews> Reviews { get; set; } = null!;
 }

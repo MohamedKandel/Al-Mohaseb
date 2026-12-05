@@ -50,7 +50,6 @@ D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\System.Composition.Runti
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\System.Composition.TypedParts.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\System.Configuration.ConfigurationManager.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\System.IdentityModel.Tokens.Jwt.dll
-D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\System.Security.Cryptography.Pkcs.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\System.Security.Cryptography.ProtectedData.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\cs\Microsoft.CodeAnalysis.resources.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\de\Microsoft.CodeAnalysis.resources.dll
@@ -135,7 +134,6 @@ D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\runtimes\win\lib\net9.0\
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
-D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\runtimes\win\lib\net10.0\System.Security.Cryptography.Pkcs.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\Encryptor.dll
 D:\mohamed\.NET\APIs\Al Mohaseb API\obj\Release\net10.0\Al Mohaseb API.csproj.AssemblyReference.cache
 D:\mohamed\.NET\APIs\Al Mohaseb API\obj\Release\net10.0\rpswa.dswa.cache.json

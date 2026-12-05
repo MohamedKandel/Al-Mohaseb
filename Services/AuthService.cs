@@ -223,6 +223,59 @@ public class AuthService
         return STATUS.ACCEPTED;
     }
 
+    public async Task<ApiResponse<DeviceTokenModel>> RegisterAccountToken(string AccountId, DeviceTokenModel model)
+    {
+        var account = await _context.Accounts
+            .FirstOrDefaultAsync(x => x.Id == AccountId);
+
+        if (account == null)
+        {
+            return new ApiResponse<DeviceTokenModel>
+            {
+                code = 404,
+                message = "Account not found",
+                data = null
+            };
+        }
+
+        var existingToken = await _context.DeviceTokens
+            .FirstOrDefaultAsync(x => x.Token == model.Token && x.AccountId == AccountId);
+
+        if (existingToken != null)
+        {
+            return new ApiResponse<DeviceTokenModel>
+            {
+                code = 200,
+                message = "Token already registered",
+                data = model
+            };
+        }
+
+        var deviceToken = new DeviceToken
+        {
+            AccountId = AccountId,
+            Token = model.Token,
+            CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc)
+        };
+
+        _context.DeviceTokens.Add(deviceToken);
+        await _context.SaveChangesAsync();
+
+        return new ApiResponse<DeviceTokenModel>
+        {
+            code = 201,
+            message = "Token registered successfully",
+            data = model
+        };
+    }
+
+    public async Task UnregisterAsync(string token)
+    {
+        await _context.DeviceTokens
+            .Where(t => t.Token == token)
+            .ExecuteDeleteAsync();
+    }
+
     public async Task<ApiResponse<STATUS>> Register(RegisterRequest request)
     {
         var checkExistance = await _context.Accounts

@@ -93,6 +93,38 @@ public class AuthController : ControllerBase
         });
     }
 
+    [HttpPost("RegisterDeviceToken")]
+    [Authorize]
+    public async Task<IActionResult> RegisterDeviceToken([FromBody] DeviceTokenModel model)
+    {
+        var accountId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (accountId is null)
+            return Unauthorized(new ApiResponse<string>
+            {
+                code = 401,
+                message = "Token is invalid or expired"
+            });
+
+        await _service.RegisterAccountToken(accountId, model);
+
+        return Ok(new ApiResponse<string>
+        {
+            code = 200,
+            message = "Device token registered successfully"
+        });
+    }
+
+    [HttpDelete("UnregisterDeviceToken")]
+    [Authorize]
+    public async Task<IActionResult> Unregister([FromBody] DeviceTokenModel model)
+    {
+        await _service.UnregisterAsync(model.Token);
+        return Ok(new ApiResponse<string>
+        {
+            code = 200,
+            message = "Device token unregistered successfully"
+        });
+    }
 
     [HttpPost("ResetPassword")]
     public async Task<IActionResult> ResetPassword([FromBody] LoginRequest request)

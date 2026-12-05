@@ -34,4 +34,5 @@ public class Customer
 
     public ICollection<ServiceRequest> ServiceRequests { get; set; } = new List<ServiceRequest>();
     public ICollection<RequestFile> RequestFiles { get; set; } = new List<RequestFile>();
+    public ICollection<Reviews> Reviews { get; set; } = new List<Reviews>();
 }

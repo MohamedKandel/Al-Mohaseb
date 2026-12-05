@@ -6,6 +6,8 @@ namespace Al_Mohaseb_API.Models;
 /// </summary>
 public enum CatalogNodeType : byte
 {
+    // category has no price; service must have a price
+    // category or superservice (service with children) are the same thing.
     Category = 1,
     Service = 2
 }

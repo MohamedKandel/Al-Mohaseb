@@ -41,4 +41,6 @@ public class Account
 
     public Customer? Customer { get; set; } = null;
     public ICollection<RevokedTokens> RevokedTokens { get; set; } = new List<RevokedTokens>();
+
+    public DeviceToken? Token { get; set; } = null;
 }

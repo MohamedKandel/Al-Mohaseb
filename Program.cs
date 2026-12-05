@@ -10,6 +10,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
+using Al_Mohaseb_API.Models.DTO;
 
 var builder = WebApplication.CreateBuilder(args);
 Security _security = Security.GetSecurity();
@@ -35,6 +38,17 @@ builder.Services.AddControllers();
 
 //register DBContexts
 registerDbContext<AppDBContext>();
+
+var relativePath = builder.Configuration["Firebase:CredentialPath"]!;
+var fullPath = Path.Combine(builder.Environment.ContentRootPath, relativePath);
+
+var credential = CredentialFactory
+    .FromFile<ServiceAccountCredential>(fullPath)
+    .ToGoogleCredential();
+
+FirebaseApp.Create(new AppOptions { Credential = credential });
+
+
 
 // Configure CORS.
 // NOTE: the web front end calls the API through the Vercel proxy (same-origin),
@@ -141,11 +155,18 @@ builder.Services.AddSingleton<IPasswordHasher>(new PasswordHasher(12));
 builder.Services.AddSingleton<IOtpHasher>(
     OtpHasher.FromBase64Secret(builder.Configuration["Security:OtpSecret"]!));
 
+builder.Services.AddSingleton<FileStorage>();
+
 builder.Services.AddControllers(o => o.Filters.Add<ValidityFilter>());
 
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<CatalogNodeService>();
+builder.Services.AddSingleton<NotificationQueue>();
+builder.Services.AddHostedService<NotificationWorker>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<ReviewService>();
 /*builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ServiceHandler>();
 builder.Services.AddScoped<DocumentService>();
@@ -156,6 +177,7 @@ builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<ClientsService>();
 builder.Services.AddScoped<ValidityService>();
 builder.Services.AddHostedService<RevokedTokensCleanupService>();
+
 /*builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();*/
 //////////////////////////////////
 

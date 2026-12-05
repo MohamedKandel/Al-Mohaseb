@@ -27,6 +27,10 @@ public class AppDBContext : DbContext
     public DbSet<AccountTypes> AccountTypes { get; set; }
     public DbSet<RevokedTokens> RevokedTokens { get; set; }
     public DbSet<Validity> Validity { get; set; }
+    public DbSet<DeviceToken> DeviceTokens { get; set; }
+    public DbSet<Reviews> Reviews { get; set; }
+    public DbSet<Notifications> Notifications { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

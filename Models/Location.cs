@@ -9,4 +9,5 @@ public class Location
     public string? AddressUrl { get; set; }
 
     public ContactUs ContactUs { get; set; } = null!;
+    public IEnumerable<Reviews> Reviews { get; set; } = null!;
 }
