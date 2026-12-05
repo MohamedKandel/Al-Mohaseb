@@ -118,7 +118,14 @@ public class AuthController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Unregister([FromBody] DeviceTokenModel model)
     {
-        await _service.UnregisterAsync(model.Token);
+        var accountId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (accountId is null)
+            return Unauthorized(new ApiResponse<string>
+            {
+                code = 401,
+                message = "Token is invalid or expired"
+            });
+        await _service.UnregisterAsync(model.Token, accountId);
         return Ok(new ApiResponse<string>
         {
             code = 200,

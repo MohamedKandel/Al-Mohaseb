@@ -225,55 +225,32 @@ public class AuthService
 
     public async Task<ApiResponse<DeviceTokenModel>> RegisterAccountToken(string AccountId, DeviceTokenModel model)
     {
-        var account = await _context.Accounts
-            .FirstOrDefaultAsync(x => x.Id == AccountId);
+        if (string.IsNullOrWhiteSpace(model.Token))
+            return new() { code = 400, message = "Token is required", data = null };
 
-        if (account == null)
+        // the same browser token must not stay attached to another account
+        await _context.DeviceTokens
+            .Where(t => t.Token == model.Token && t.AccountId != AccountId)
+            .ExecuteDeleteAsync();
+
+        var row = await _context.DeviceTokens.FirstOrDefaultAsync(t => t.AccountId == AccountId);
+        if (row is null)
+            _context.DeviceTokens.Add(new DeviceToken { AccountId = AccountId, Token = model.Token });
+        else if (row.Token != model.Token)
         {
-            return new ApiResponse<DeviceTokenModel>
-            {
-                code = 404,
-                message = "Account not found",
-                data = null
-            };
+            row.Token = model.Token;
+            row.CreatedAt = DateTime.UtcNow;
         }
 
-        var existingToken = await _context.DeviceTokens
-            .FirstOrDefaultAsync(x => x.Token == model.Token && x.AccountId == AccountId);
-
-        if (existingToken != null)
-        {
-            return new ApiResponse<DeviceTokenModel>
-            {
-                code = 200,
-                message = "Token already registered",
-                data = model
-            };
-        }
-
-        var deviceToken = new DeviceToken
-        {
-            AccountId = AccountId,
-            Token = model.Token,
-            CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc)
-        };
-
-        _context.DeviceTokens.Add(deviceToken);
         await _context.SaveChangesAsync();
-
-        return new ApiResponse<DeviceTokenModel>
-        {
-            code = 201,
-            message = "Token registered successfully",
-            data = model
-        };
+        return new() { code = 200, message = "Token registered successfully", data = model };
     }
 
-    public async Task UnregisterAsync(string token)
+    public async Task UnregisterAsync(string token, string accountId)
     {
         await _context.DeviceTokens
-            .Where(t => t.Token == token)
-            .ExecuteDeleteAsync();
+        .Where(t => t.Token == token && t.AccountId == accountId)
+        .ExecuteDeleteAsync();
     }
 
     public async Task<ApiResponse<STATUS>> Register(RegisterRequest request)

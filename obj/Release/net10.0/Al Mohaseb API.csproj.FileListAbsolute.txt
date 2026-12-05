@@ -159,3 +159,13 @@ D:\mohamed\.NET\APIs\Al Mohaseb API\obj\Release\net10.0\refint\Al Mohaseb API.dl
 D:\mohamed\.NET\APIs\Al Mohaseb API\obj\Release\net10.0\Al Mohaseb API.pdb
 D:\mohamed\.NET\APIs\Al Mohaseb API\obj\Release\net10.0\Al Mohaseb API.genruntimeconfig.cache
 D:\mohamed\.NET\APIs\Al Mohaseb API\obj\Release\net10.0\ref\Al Mohaseb API.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\Secrets\firebase-adminsdk.json
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\FirebaseAdmin.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\Google.Api.Gax.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\Google.Api.Gax.Rest.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\Google.Apis.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\Google.Apis.Auth.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\Google.Apis.Core.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\Microsoft.Bcl.AsyncInterfaces.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\System.Management.dll
+D:\mohamed\.NET\APIs\Al Mohaseb API\bin\Release\net10.0\runtimes\win\lib\net7.0\System.Management.dll
