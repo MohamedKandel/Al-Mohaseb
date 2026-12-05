@@ -18,12 +18,10 @@ public class ReviewService
         _logger = logger;
     }
 
-    public async Task<ApiResponse<ReviewModel>> AddReview(ReviewModel model)
+    public async Task<ApiResponse<ReviewModel>> AddReview(ReviewModel model, string customerId)
     {
         // Validate the model
         var errors = new List<string>();
-        if (string.IsNullOrWhiteSpace(model.CustomerId))
-            errors.Add("CustomerId is required.");
         if (!Enum.IsDefined(model.ReviewType))
             errors.Add("Invalid ReviewType.");
         if (model.ReviewType == ReviewType.Location && model.LocationId == null)
@@ -46,7 +44,7 @@ public class ReviewService
         // Create a new review entity
         var review = new Reviews
         {
-            CustomerId = model.CustomerId,
+            CustomerId = customerId,
             ReviewType = model.ReviewType,
             LocationId = model.LocationId,
             ServiceId = model.ServiceId,

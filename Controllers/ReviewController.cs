@@ -1,8 +1,10 @@
+using System.Security.Claims;
 using Al_Mohaseb_API.Models.DTO;
 using Al_Mohaseb_API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace Al_Mohaseb_API.Controllers
 {
@@ -19,9 +21,11 @@ namespace Al_Mohaseb_API.Controllers
 
         [HttpPost("AddReview")]
         [Authorize]
-        public async Task<IActionResult> AddReview([FromForm] ReviewModel model)
+        [SwaggerOperation(Description = "ReviewType: 1 = Location, 2 = Service")]
+        public async Task<IActionResult> AddReview([FromBody] ReviewModel model)
         {
-            var result = await _service.AddReview(model);
+            var accountId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var result = await _service.AddReview(model, accountId!);
             return StatusCode(result.code, result);
         }
     }
