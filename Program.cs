@@ -167,6 +167,7 @@ builder.Services.AddSingleton<NotificationQueue>();
 builder.Services.AddHostedService<NotificationWorker>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<ReviewService>();
+builder.Services.AddScoped<DocumentService>();
 /*builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ServiceHandler>();
 builder.Services.AddScoped<DocumentService>();

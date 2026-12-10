@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "8GEm7AwO+kc=",
+  "dgSpecHash": "G4Rrupmg5Hg=",
   "success": true,
   "projectFilePath": "D:\\mohamed\\.NET\\APIs\\Al Mohaseb API\\Al Mohaseb API.csproj",
   "expectedPackageFiles": [
@@ -15,7 +15,7 @@
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\microsoft.aspnetcore.authentication.jwtbearer\\10.0.13\\microsoft.aspnetcore.authentication.jwtbearer.10.0.13.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.3\\microsoft.aspnetcore.openapi.10.0.3.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\microsoft.bcl.asyncinterfaces\\6.0.0\\microsoft.bcl.asyncinterfaces.6.0.0.nupkg.sha512",
-    "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\microsoft.bcl.cryptography\\10.0.2\\microsoft.bcl.cryptography.10.0.2.nupkg.sha512",
+    "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\microsoft.bcl.cryptography\\11.0.0-rc.3.26522.148\\microsoft.bcl.cryptography.11.0.0-rc.3.26522.148.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\microsoft.build.framework\\18.0.2\\microsoft.build.framework.18.0.2.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\microsoft.codeanalysis.analyzers\\3.11.0\\microsoft.codeanalysis.analyzers.3.11.0.nupkg.sha512",
     "C:\\Users\\Mohamed Hossam\\.nuget\\packages\\microsoft.codeanalysis.common\\5.0.0\\microsoft.codeanalysis.common.5.0.0.nupkg.sha512",
