@@ -163,8 +163,8 @@ builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<CatalogNodeService>();
-builder.Services.AddSingleton<NotificationQueue>();
-builder.Services.AddHostedService<NotificationWorker>();
+/*builder.Services.AddSingleton<NotificationQueue>();
+builder.Services.AddHostedService<NotificationWorker>();*/
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<ReviewService>();
 builder.Services.AddScoped<DocumentService>();

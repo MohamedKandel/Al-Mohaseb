@@ -22,7 +22,6 @@ public class NotificationService : INotificationService
 
     public async Task SendToAdminsAsync(string title, string body, Dictionary<string, string>? data = null)
     {
-        // Tokens of accounts with RoleId = 1 (DeviceTokens JOIN Accounts)
         var tokens = await (
             from d in _context.DeviceTokens
             join a in _context.Accounts on d.AccountId equals a.Id
@@ -30,80 +29,40 @@ public class NotificationService : INotificationService
             select d.Token
         ).Distinct().ToListAsync();
 
-        if (tokens.Count == 0)
+        if (tokens.Count == 0) return;
+
+        var message = new MulticastMessage
         {
-            _logger.LogInformation("No admin device tokens found. FCM notification skipped.");
-            return;
+            Fids = tokens,
+            Notification = new Notification { Title = title, Body = body },
+            Data = data
+        };
+
+        var response = await FirebaseMessaging.DefaultInstance.SendEachForMulticastAsync(message);
+
+        var deadTokens = new List<string>();
+        for (int i = 0; i < response.Responses.Count; i++)
+        {
+            var ex = response.Responses[i].Exception;
+            if (ex?.MessagingErrorCode == MessagingErrorCode.Unregistered)
+                deadTokens.Add(tokens[i]);
+            else if (ex != null)
+                _logger.LogWarning(ex, "FCM send failed: {Code}", ex.MessagingErrorCode);
         }
 
-        // FCM allows a maximum of 500 tokens per call
-        foreach (var batch in tokens.Chunk(500))
-        {
-            var message = new MulticastMessage
-            {
-                Fids = batch,
-                Notification = new Notification
-                {
-                    Title = title,
-                    Body = body
-                },
-                Data = data
-            };
-
-            var response = await FirebaseMessaging.DefaultInstance
-                .SendEachForMulticastAsync(message);
-
-            _logger.LogInformation(
-                "FCM result: {Success} succeeded, {Failure} failed.",
-                response.SuccessCount, response.FailureCount);
-
-            var deadTokens = new List<string>();
-
-            for (int i = 0; i < response.Responses.Count; i++)
-            {
-                var result = response.Responses[i];
-                if (result.IsSuccess) continue;
-
-                var code = result.Exception?.MessagingErrorCode;
-
-                if (code is MessagingErrorCode.Unregistered
-                         or MessagingErrorCode.InvalidArgument)
-                {
-                    deadTokens.Add(batch[i]);
-                }
-                else
-                {
-                    _logger.LogWarning(result.Exception,
-                        "FCM send failed with error code {Code}.", code);
-                }
-            }
-
-            if (deadTokens.Count > 0)
-            {
-                await _context.DeviceTokens
-                    .Where(t => deadTokens.Contains(t.Token))
-                    .ExecuteDeleteAsync();
-            }
-        }
+        if (deadTokens.Count > 0)
+            await _context.DeviceTokens.Where(t => deadTokens.Contains(t.Token)).ExecuteDeleteAsync();
     }
 
-    public async Task<ApiResponse<List<NotificationModel>>> GetNotifications()
+    public async Task<ApiResponse<PagedResult<NotificationModel>>> GetNotifications(PaginationParams pagination)
     {
-        var notifications = await _context.Notifications
-            .OrderByDescending(n => n.CreatedAt)
-            .Select(n => new NotificationModel
-            {
-                Id = n.NotificiationId,
-                title = n.NotificationTitle,
-                body = n.NotificationMsg,
-                isRead = n.IsRead,
-                createdAt = n.CreatedAt
-            })
-            .ToListAsync();
+        var query = _context.Notifications.AsNoTracking();
 
-        if (notifications.Count == 0 || notifications == null)
+        var totalCount = await query.CountAsync();
+
+        if (totalCount == 0)
         {
-            return new ApiResponse<List<NotificationModel>>
+            return new ApiResponse<PagedResult<NotificationModel>>
             {
                 code = 404,
                 message = "No notifications found.",
@@ -112,11 +71,32 @@ public class NotificationService : INotificationService
             };
         }
 
-        return new ApiResponse<List<NotificationModel>>
+        var items = await query
+            .OrderByDescending(n => n.CreatedAt)
+            .ThenByDescending(n => n.NotificiationId)   // stable order when CreatedAt values are equal
+            .Skip((pagination.PageNumber - 1) * pagination.PageSize)
+            .Take(pagination.PageSize)
+            .Select(n => new NotificationModel
+            {
+                Id = n.NotificiationId,
+                title = n.NotificationTitle,
+                body = n.NotificationMsg,
+                isRead = n.IsRead,
+                createdAt = DateTime.SpecifyKind(n.CreatedAt, DateTimeKind.Utc)
+            })
+            .ToListAsync();
+
+        return new ApiResponse<PagedResult<NotificationModel>>
         {
             code = 200,
             message = "Notifications retrieved successfully.",
-            data = notifications,
+            data = new PagedResult<NotificationModel>
+            {
+                Items = items,
+                PageNumber = pagination.PageNumber,
+                PageSize = pagination.PageSize,
+                TotalCount = totalCount
+            },
             STATUS = STATUS.ACCEPTED
         };
     }

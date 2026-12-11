@@ -17,7 +17,7 @@ namespace Al_Mohaseb_API.Controllers
             _service = catalogNodeService;
         }
 
-        [HttpPost("AddCatalogNode")]
+        [HttpPost("CatalogNode")]
         [Authorize(Roles = "Admin")]
         [SwaggerOperation(Description = "NodeType: 1 for Category, 2 for Service. For a service, ParentId is required and must refer to an existing category. For a category, ParentId is optional and can refer to another category.")]
         public async Task<IActionResult> AddCatalogNode([FromForm] CatalogNodeModel model)
@@ -26,7 +26,7 @@ namespace Al_Mohaseb_API.Controllers
             return StatusCode(result.code, result);
         }
 
-        [HttpGet("GetCatalogNodes")]
+        [HttpGet("CatalogNodes")]
         [Authorize]
         public async Task<IActionResult> GetCatalogNodes()
         {
