@@ -1,5 +1,7 @@
 using System;
 using Al_Mohaseb_API.Data;
+using Al_Mohaseb_API.Models;
+using Al_Mohaseb_API.Models.DTO.Notification;
 using FirebaseAdmin.Messaging;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,7 +20,7 @@ public class NotificationService : INotificationService
         _logger = logger;
     }
 
-    public async Task SendToAdminsAsync(string title, string body, Dictionary<string, string>? data = null, CancellationToken ct = default)
+    public async Task SendToAdminsAsync(string title, string body, Dictionary<string, string>? data = null)
     {
         // Tokens of accounts with RoleId = 1 (DeviceTokens JOIN Accounts)
         var tokens = await (
@@ -26,7 +28,7 @@ public class NotificationService : INotificationService
             join a in _context.Accounts on d.AccountId equals a.Id
             where a.RoleId == AdminRoleId
             select d.Token
-        ).Distinct().ToListAsync(ct);
+        ).Distinct().ToListAsync();
 
         if (tokens.Count == 0)
         {
@@ -39,7 +41,7 @@ public class NotificationService : INotificationService
         {
             var message = new MulticastMessage
             {
-                Tokens = batch.ToList(),
+                Fids = batch,
                 Notification = new Notification
                 {
                     Title = title,
@@ -49,7 +51,7 @@ public class NotificationService : INotificationService
             };
 
             var response = await FirebaseMessaging.DefaultInstance
-                .SendEachForMulticastAsync(message, ct);
+                .SendEachForMulticastAsync(message);
 
             _logger.LogInformation(
                 "FCM result: {Success} succeeded, {Failure} failed.",
@@ -80,9 +82,42 @@ public class NotificationService : INotificationService
             {
                 await _context.DeviceTokens
                     .Where(t => deadTokens.Contains(t.Token))
-                    .ExecuteDeleteAsync(ct);
+                    .ExecuteDeleteAsync();
             }
         }
-    
+    }
+
+    public async Task<ApiResponse<List<NotificationModel>>> GetNotifications()
+    {
+        var notifications = await _context.Notifications
+            .OrderByDescending(n => n.CreatedAt)
+            .Select(n => new NotificationModel
+            {
+                Id = n.NotificiationId,
+                title = n.NotificationTitle,
+                body = n.NotificationMsg,
+                isRead = n.IsRead,
+                createdAt = n.CreatedAt
+            })
+            .ToListAsync();
+
+        if (notifications.Count == 0 || notifications == null)
+        {
+            return new ApiResponse<List<NotificationModel>>
+            {
+                code = 404,
+                message = "No notifications found.",
+                data = null,
+                STATUS = STATUS.NOT_FOUND
+            };
+        }
+
+        return new ApiResponse<List<NotificationModel>>
+        {
+            code = 200,
+            message = "Notifications retrieved successfully.",
+            data = notifications,
+            STATUS = STATUS.ACCEPTED
+        };
     }
 }

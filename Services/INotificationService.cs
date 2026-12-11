@@ -7,6 +7,5 @@ public interface INotificationService
     Task SendToAdminsAsync(
         string title,
         string body,
-        Dictionary<string, string>? data = null,
-        CancellationToken ct = default);
+        Dictionary<string, string>? data = null);
 }
