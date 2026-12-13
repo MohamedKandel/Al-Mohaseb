@@ -12,10 +12,6 @@ public class CatalogNodeConfiguration : IEntityTypeConfiguration<CatalogNode>
         {
             t.HasCheckConstraint("CK_CatalogNodes_Type",
                 "[NodeType] = 1 OR [NodeType] = 2");
-
-            // Category => no price, Service => price required and >= 0
-            t.HasCheckConstraint("CK_CatalogNodes_Price",
-                "([NodeType] = 1 AND [Price] IS NULL) OR ([NodeType] = 2 AND [Price] IS NOT NULL AND [Price] >= 0)");
         });
 
         builder.HasKey(n => n.Id);
@@ -33,9 +29,6 @@ public class CatalogNodeConfiguration : IEntityTypeConfiguration<CatalogNode>
         builder.Property(n => n.NodeType)
             .HasColumnType("tinyint")
             .HasConversion<byte>();
-
-        builder.Property(n => n.Price)
-            .HasColumnType("decimal(18,2)");
 
         builder.Property(n => n.SortOrder)
             .HasDefaultValue(0);

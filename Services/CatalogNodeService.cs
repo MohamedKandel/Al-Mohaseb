@@ -104,7 +104,7 @@ public class CatalogNodeService
                 Name = name,
                 Description = description,
                 NodeType = model.NodeType,
-                Price = model.Price,
+                
                 Path = savedPath,
                 CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc),
                 UpdatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc)
@@ -125,7 +125,7 @@ public class CatalogNodeService
                     Name = node.Name,
                     Description = node.Description,
                     NodeType = node.NodeType,
-                    Price = node.Price
+                    
                 }
             };
         }
@@ -187,7 +187,7 @@ public class CatalogNodeService
             NodeType = n.NodeType,
             ParentId = n.ParentId,
             isActive = n.IsActive,
-            Price = n.NodeType == CatalogNodeType.Service ? n.Price : null,
+            //Price = n.NodeType == CatalogNodeType.Service ? n.Price : null,
             IconUrl = n.HasIcon ? $"{baseUrl}/api/CategoryService/{n.Id}/icon" : null,
             Children = n.NodeType == CatalogNodeType.Category ? new List<CatalogTreeNode>() : null
         });

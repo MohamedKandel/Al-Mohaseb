@@ -30,6 +30,8 @@ public class AppDBContext : DbContext
     public DbSet<DeviceToken> DeviceTokens { get; set; }
     public DbSet<Reviews> Reviews { get; set; }
     public DbSet<Notifications> Notifications { get; set; }
+    public DbSet<Currencies> Currency { get; set; }
+    public DbSet<ServicesPrices> ServicesPrices { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder builder)

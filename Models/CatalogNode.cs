@@ -10,7 +10,6 @@ public class CatalogNode
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public CatalogNodeType NodeType { get; set; }
-    public decimal? Price { get; set; }
     public int SortOrder { get; set; }
     public bool IsActive { get; set; } = true;
     public string? Path { get; set; }
@@ -18,6 +17,7 @@ public class CatalogNode
     public DateTime? UpdatedAt { get; set; }
 
     public CatalogNode? Parent { get; set; }
+    public ServicesPrices? Price { get; set; }
     public ICollection<CatalogNode> Children { get; set; } = new List<CatalogNode>();
 
     // Only meaningful when NodeType == Service
