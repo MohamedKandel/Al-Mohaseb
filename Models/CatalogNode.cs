@@ -17,7 +17,8 @@ public class CatalogNode
     public DateTime? UpdatedAt { get; set; }
 
     public CatalogNode? Parent { get; set; }
-    public ServicesPrices? Price { get; set; }
+    // Service only: one price per currency
+    public ICollection<ServicesPrices> Prices { get; set; } = new List<ServicesPrices>();
     public ICollection<CatalogNode> Children { get; set; } = new List<CatalogNode>();
 
     // Only meaningful when NodeType == Service

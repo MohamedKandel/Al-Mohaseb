@@ -35,14 +35,12 @@ public class CatalogNodeService
             errors.Add("Invalid node type.");
         else if (model.NodeType == CatalogNodeType.Category)
         {
-            if (model.Price != null) errors.Add("A category can't have a price.");
+            if (model.Prices is { Count: > 0 }) errors.Add("A category can't have prices.");
         }
         else
         {
             if (model.ParentId == null) errors.Add("ParentId is required for services.");
-            if (model.Price == null || model.Price < 0) errors.Add("A service must have a price of 0 or more.");
-            else if (model.Price > MaxPrice) errors.Add($"Price must not exceed {MaxPrice:0.00}.");
-            if (model.CurrencyId == null) errors.Add("CurrencyId is required for services.");
+            ValidatePrices(model.Prices, errors);
         }
 
         if (errors.Count > 0)
@@ -57,18 +55,16 @@ public class CatalogNodeService
 
         if (model.NodeType == CatalogNodeType.Service)
         {
-            var currencyExists = await _context.Currency
-                .AsNoTracking()
-                .AnyAsync(c => c.Id == model.CurrencyId);
-
-            if (!currencyExists)
+            var currencyIds = model.Prices!.Select(p => p.CurrencyId).Distinct().ToList();
+            var found = await _context.Currency.AsNoTracking().CountAsync(c => currencyIds.Contains(c.Id));
+            if (found != currencyIds.Count)
                 return new ApiResponse<CatalogNodeModel>
                 {
                     code = 400,
                     STATUS = STATUS.BAD_REQUEST,
-                    message = "The specified currency does not exist.",
+                    message = "One or more currencies do not exist.",
                     data = null,
-                    errors = new List<string> { "The specified currency does not exist." }
+                    errors = new List<string> { "One or more currencies do not exist." }
                 };
         }
 
@@ -130,15 +126,15 @@ public class CatalogNodeService
                 CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc),
                 UpdatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc),
 
-                // Service only: EF inserts the node and its price in the same SaveChanges
+                // Service only: EF inserts the node and all its prices in the same SaveChanges
                 // (one transaction) and fills ServicePrices.ServiceID with the new node Id.
-                Price = model.NodeType == CatalogNodeType.Service
-                    ? new ServicesPrices
+                Prices = model.NodeType == CatalogNodeType.Service
+                    ? model.Prices!.Select(p => new ServicesPrices
                     {
-                        Price = model.Price!.Value,
-                        CurrencyId = model.CurrencyId!.Value
-                    }
-                    : null
+                        Price = p.Price,
+                        CurrencyId = p.CurrencyId
+                    }).ToList()
+                    : new List<ServicesPrices>()
             };
 
             _context.CatalogNodes.Add(node);
@@ -156,8 +152,9 @@ public class CatalogNodeService
                     Name = node.Name,
                     Description = node.Description,
                     NodeType = node.NodeType,
-                    Price = node.Price?.Price,
-                    CurrencyId = node.Price?.CurrencyId
+                    Prices = node.NodeType == CatalogNodeType.Service
+                        ? node.Prices.Select(p => new ServicePriceModel { CurrencyId = p.CurrencyId, Price = p.Price }).ToList()
+                        : null
                 }
             };
         }
@@ -189,13 +186,31 @@ public class CatalogNodeService
         }
     }
 
-    public async Task<ApiResponse<List<CatalogTreeNode>>> GetCatalogNodesAsync(string baseUrl, bool includeInactive = false)
+    /// <param name="accountId">null when the caller is anonymous (no/invalid token).</param>
+    /// <param name="isAdmin">admin sees inactive nodes and every price; everyone else sees active nodes only.</param>
+    public async Task<ApiResponse<List<CatalogTreeNode>>> GetCatalogNodesAsync(
+        string baseUrl, string? accountId, bool isAdmin)
     {
+        var isAnonymous = accountId == null;
+
         var query = _context.CatalogNodes.AsNoTracking();
-        if (!includeInactive)
+        if (!isAdmin)
             query = query.Where(n => n.IsActive);
 
-        // One query for the whole catalog
+        // Currencies of the customer's country (a country can have more than one; lowest Id first)
+        var userCurrencyIds = new List<int>();
+        if (!isAdmin && accountId != null)
+        {
+            userCurrencyIds = await (
+                from c in _context.Customers.AsNoTracking()
+                where c.AccountId == accountId
+                from cur in _context.Currency.AsNoTracking()
+                where cur.CountryId == c.CountryId
+                orderby cur.Id
+                select cur.Id).ToListAsync();
+        }
+
+        // One query for the whole catalog, prices included
         var nodes = await query
             .OrderBy(n => n.SortOrder).ThenBy(n => n.Id)
             .Select(n => new
@@ -204,28 +219,41 @@ public class CatalogNodeService
                 n.ParentId,
                 n.Name,
                 n.NodeType,
-                Price = n.Price != null ? (decimal?)n.Price.Price : null,
-                CurrencyId = n.Price != null ? (int?)n.Price.CurrencyId : null,
-                Currency = n.Price != null ? n.Price.Currency.Currency : null,
                 n.IsActive,
-                HasIcon = n.Path != null
+                HasIcon = n.Path != null,
+                Prices = n.Prices
+                    .OrderBy(p => p.CurrencyId)
+                    .Select(p => new ServicePriceDto
+                    {
+                        CurrencyId = p.CurrencyId,
+                        Currency = p.Currency.Currency,
+                        Price = p.Price
+                    })
+                    .ToList()
             })
             .ToListAsync();
 
         baseUrl = baseUrl.TrimEnd('/');
 
-        var map = nodes.ToDictionary(n => n.Id, n => new CatalogTreeNode
+        var map = nodes.ToDictionary(n => n.Id, n =>
         {
-            Id = n.Id,
-            Name = n.Name,
-            NodeType = n.NodeType,
-            ParentId = n.ParentId,
-            isActive = n.IsActive,
-            Price = n.NodeType == CatalogNodeType.Service ? n.Price : null,
-            //CurrencyId = n.NodeType == CatalogNodeType.Service ? n.CurrencyId : null,
-            Currency = n.NodeType == CatalogNodeType.Service ? n.Currency : null,
-            IconUrl = n.HasIcon ? $"{baseUrl}/api/CategoryService/{n.Id}/icon" : null,
-            Children = n.NodeType == CatalogNodeType.Category ? new List<CatalogTreeNode>() : null
+            var isService = n.NodeType == CatalogNodeType.Service;
+            // Anonymous callers get no price; admins get the full Prices list instead
+            var chosen = isService && !isAdmin && !isAnonymous ? PickPrice(n.Prices, userCurrencyIds) : null;
+
+            return new CatalogTreeNode
+            {
+                Id = n.Id,
+                Name = n.Name,
+                NodeType = n.NodeType,
+                ParentId = n.ParentId,
+                isActive = n.IsActive,
+                Price = chosen?.Price,
+                Currency = chosen?.Currency,
+                Prices = isService && isAdmin ? n.Prices : null,
+                IconUrl = n.HasIcon ? $"{baseUrl}/api/CategoryService/{n.Id}/icon" : null,
+                Children = n.NodeType == CatalogNodeType.Category ? new List<CatalogTreeNode>() : null
+            };
         });
 
         var roots = new List<CatalogTreeNode>();
@@ -246,6 +274,30 @@ public class CatalogNodeService
             message = "Catalog loaded successfully.",
             data = roots
         };
+    }
+
+    // Price in the customer's currency; if the service has none, fall back to its lowest-Id currency.
+    private static ServicePriceDto? PickPrice(List<ServicePriceDto> prices, List<int> preferredCurrencyIds)
+    {
+        foreach (var currencyId in preferredCurrencyIds)
+        {
+            var match = prices.FirstOrDefault(p => p.CurrencyId == currencyId);
+            if (match != null) return match;
+        }
+        return prices.OrderBy(p => p.CurrencyId).FirstOrDefault();
+    }
+
+    private static void ValidatePrices(List<ServicePriceModel>? prices, List<string> errors)
+    {
+        if (prices == null || prices.Count == 0)
+        {
+            errors.Add("A service must have at least one price.");
+            return;
+        }
+        if (prices.Any(p => p.Price < 0)) errors.Add("Prices must be 0 or more.");
+        if (prices.Any(p => p.Price > MaxPrice)) errors.Add($"Price must not exceed {MaxPrice:0.00}.");
+        if (prices.GroupBy(p => p.CurrencyId).Any(g => g.Count() > 1))
+            errors.Add("A service can have only one price per currency.");
     }
 
     public async Task<(string FullPath, string ContentType)?> GetIconAsync(int id)

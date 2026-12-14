@@ -30,16 +30,16 @@ public class ServicePriceConfiguration : IEntityTypeConfiguration<ServicesPrices
                .HasConstraintName("FK_Prices_Currency")
                .OnDelete(DeleteBehavior.NoAction);
 
-        // One service <-> one price
+        // One service -> many prices (one per currency)
         builder.HasOne(x => x.Node)
-               .WithOne(n => n.Price)
-               .HasForeignKey<ServicesPrices>(x => x.ServiceID)   // dependent side must be explicit
+               .WithMany(n => n.Prices)
+               .HasForeignKey(x => x.ServiceID)
                .HasConstraintName("FK_Prices_Catalog")
                .OnDelete(DeleteBehavior.NoAction);
 
-        // Enforces "one price per service" in the database
-        builder.HasIndex(x => x.ServiceID)
+        // A service can have only one price per currency
+        builder.HasIndex(x => new { x.ServiceID, x.CurrencyId })
                .IsUnique()
-               .HasDatabaseName("UX_ServicePrices_ServiceID");
+               .HasDatabaseName("UX_ServicePrices_Service_Currency");
     }
 }

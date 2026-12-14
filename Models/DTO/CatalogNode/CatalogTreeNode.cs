@@ -15,11 +15,16 @@ public class CatalogTreeNode
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public decimal? Price { get; set; }
 
+    // The currency of Price (the customer's country currency, or a fallback)
     /*[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? CurrencyId { get; set; }*/
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Currency { get; set; }
+
+    // Admin only: every price of the service, to manage them
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<ServicePriceDto>? Prices { get; set; }
 
     public string? IconUrl { get; set; }
 

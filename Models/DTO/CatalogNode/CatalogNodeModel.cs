@@ -8,7 +8,7 @@ public class CatalogNodeModel
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public CatalogNodeType NodeType { get; set; }
-    public decimal? Price { get; set; }
-    public int? CurrencyId { get; set; }   // required when NodeType = 2 (Service)
+    // Service only (NodeType = 2): one entry per currency
+    public List<ServicePriceModel>? Prices { get; set; }
     public IFormFile? Icon { get; set; }
 }

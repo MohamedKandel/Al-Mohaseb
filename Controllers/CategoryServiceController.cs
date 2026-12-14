@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Al_Mohaseb_API.Models.DTO;
 using Al_Mohaseb_API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -27,19 +28,20 @@ namespace Al_Mohaseb_API.Controllers
         }
 
         [HttpGet("CatalogNodes")]
-        //[Authorize]
+        [AllowAnonymous]
+        [SwaggerOperation(Description = "Public. Without a token: active nodes only, price is null. Customer token: active nodes only, price in the customer's country currency. Admin token: all nodes (active and inactive) with all prices.")]
         public async Task<IActionResult> GetCatalogNodes()
         {
             var baseUrl = $"{Request.Scheme}://{Request.Host}";
-            if(User.IsInRole("Admin"))
-            {
-                var result = await _service.GetCatalogNodesAsync(baseUrl, true);
-                return StatusCode(result.code, result);
-            } else
-            {
-                var result = await _service.GetCatalogNodesAsync(baseUrl);
-                return StatusCode(result.code, result);
-            }
+
+            // A valid token still populates User on an [AllowAnonymous] endpoint.
+            // No token (or an invalid/expired one) => anonymous => accountId is null.
+            var isAuthenticated = User.Identity?.IsAuthenticated == true;
+            var accountId = isAuthenticated ? User.FindFirstValue(ClaimTypes.NameIdentifier) : null;
+            var isAdmin = isAuthenticated && User.IsInRole("Admin");
+
+            var result = await _service.GetCatalogNodesAsync(baseUrl, accountId, isAdmin);
+            return StatusCode(result.code, result);
         }
 
         [HttpGet("{id:int}/icon")]
