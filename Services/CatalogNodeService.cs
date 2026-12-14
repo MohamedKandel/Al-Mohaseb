@@ -12,6 +12,9 @@ public class CatalogNodeService
     private readonly AppDBContext _context;
     private readonly FileStorage _storage;
 
+    // ServicePrices.Price is decimal(18,2)
+    private const decimal MaxPrice = 9_999_999_999_999_999.99m;
+
     public CatalogNodeService(AppDBContext context, FileStorage storage)
     {
         _context = context;
@@ -38,6 +41,8 @@ public class CatalogNodeService
         {
             if (model.ParentId == null) errors.Add("ParentId is required for services.");
             if (model.Price == null || model.Price < 0) errors.Add("A service must have a price of 0 or more.");
+            else if (model.Price > MaxPrice) errors.Add($"Price must not exceed {MaxPrice:0.00}.");
+            if (model.CurrencyId == null) errors.Add("CurrencyId is required for services.");
         }
 
         if (errors.Count > 0)
@@ -49,6 +54,23 @@ public class CatalogNodeService
                 data = null,
                 errors = errors
             };
+
+        if (model.NodeType == CatalogNodeType.Service)
+        {
+            var currencyExists = await _context.Currency
+                .AsNoTracking()
+                .AnyAsync(c => c.Id == model.CurrencyId);
+
+            if (!currencyExists)
+                return new ApiResponse<CatalogNodeModel>
+                {
+                    code = 400,
+                    STATUS = STATUS.BAD_REQUEST,
+                    message = "The specified currency does not exist.",
+                    data = null,
+                    errors = new List<string> { "The specified currency does not exist." }
+                };
+        }
 
         if (model.ParentId != null)
         {
@@ -104,10 +126,19 @@ public class CatalogNodeService
                 Name = name,
                 Description = description,
                 NodeType = model.NodeType,
-                
                 Path = savedPath,
                 CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc),
-                UpdatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc)
+                UpdatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc),
+
+                // Service only: EF inserts the node and its price in the same SaveChanges
+                // (one transaction) and fills ServicePrices.ServiceID with the new node Id.
+                Price = model.NodeType == CatalogNodeType.Service
+                    ? new ServicesPrices
+                    {
+                        Price = model.Price!.Value,
+                        CurrencyId = model.CurrencyId!.Value
+                    }
+                    : null
             };
 
             _context.CatalogNodes.Add(node);
@@ -125,7 +156,8 @@ public class CatalogNodeService
                     Name = node.Name,
                     Description = node.Description,
                     NodeType = node.NodeType,
-                    
+                    Price = node.Price?.Price,
+                    CurrencyId = node.Price?.CurrencyId
                 }
             };
         }
@@ -172,7 +204,9 @@ public class CatalogNodeService
                 n.ParentId,
                 n.Name,
                 n.NodeType,
-                n.Price,
+                Price = n.Price != null ? (decimal?)n.Price.Price : null,
+                CurrencyId = n.Price != null ? (int?)n.Price.CurrencyId : null,
+                Currency = n.Price != null ? n.Price.Currency.Currency : null,
                 n.IsActive,
                 HasIcon = n.Path != null
             })
@@ -187,7 +221,9 @@ public class CatalogNodeService
             NodeType = n.NodeType,
             ParentId = n.ParentId,
             isActive = n.IsActive,
-            //Price = n.NodeType == CatalogNodeType.Service ? n.Price : null,
+            Price = n.NodeType == CatalogNodeType.Service ? n.Price : null,
+            //CurrencyId = n.NodeType == CatalogNodeType.Service ? n.CurrencyId : null,
+            Currency = n.NodeType == CatalogNodeType.Service ? n.Currency : null,
             IconUrl = n.HasIcon ? $"{baseUrl}/api/CategoryService/{n.Id}/icon" : null,
             Children = n.NodeType == CatalogNodeType.Category ? new List<CatalogTreeNode>() : null
         });

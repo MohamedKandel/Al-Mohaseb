@@ -9,6 +9,6 @@ public class ServicesPrices
     public int CurrencyId { get; set; }
     public int ServiceID { get; set; }
 
-    public Currencies Currency { get; set; } = new Currencies();
-    public CatalogNode Node { get; set; } = new CatalogNode();
+    public Currencies Currency { get; set; } = null!;
+    public CatalogNode Node { get; set; } = null!;
 }

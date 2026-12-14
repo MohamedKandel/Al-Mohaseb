@@ -8,6 +8,6 @@ public class Currencies
     public string Currency { get; set; } = string.Empty;
     public int CountryId { get; set; }
 
-    public Country Country { get; set; } = new Country();
+    public Country Country { get; set; } = null!;
     public ICollection<ServicesPrices> ServicesPrices { get; set; } = new List<ServicesPrices>();
 }

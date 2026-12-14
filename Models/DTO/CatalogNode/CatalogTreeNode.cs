@@ -15,6 +15,12 @@ public class CatalogTreeNode
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public decimal? Price { get; set; }
 
+    /*[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? CurrencyId { get; set; }*/
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Currency { get; set; }
+
     public string? IconUrl { get; set; }
 
     // Categories only (empty array when it has no children): omitted for services
