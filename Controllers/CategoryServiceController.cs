@@ -27,7 +27,7 @@ namespace Al_Mohaseb_API.Controllers
         }
 
         [HttpGet("CatalogNodes")]
-        [Authorize]
+        //[Authorize]
         public async Task<IActionResult> GetCatalogNodes()
         {
             var baseUrl = $"{Request.Scheme}://{Request.Host}";
