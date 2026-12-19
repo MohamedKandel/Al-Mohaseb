@@ -131,7 +131,7 @@ public class ReviewService
                     model.Rate,
                     model.Comment,
                     model.ReviewType,
-                    ratingName);
+                    ratingName!);
 
                 var failed = 0;
                 foreach (var email in emails)
