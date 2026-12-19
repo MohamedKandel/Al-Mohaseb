@@ -1,4 +1,5 @@
 using System;
+using Al_Mohaseb_API.Common;
 using Al_Mohaseb_API.Data;
 using Al_Mohaseb_API.Models;
 using Al_Mohaseb_API.Models.DTO;
@@ -12,18 +13,22 @@ public class ReviewService
     private readonly AppDBContext _context;
     private readonly INotificationService _service;
     private readonly ILogger<ReviewService> _logger;
+    private EmailTemplates _emailTemplates;
+    private readonly EmailService _emailService;
 
-    public ReviewService(AppDBContext context, INotificationService service, ILogger<ReviewService> logger)
+    public ReviewService(AppDBContext context, INotificationService service, ILogger<ReviewService> logger, EmailService emailService)
     {
         _context = context;
         _service = service;
         _logger = logger;
+        _emailTemplates = EmailTemplates.GetTemplates();
+        _emailService = emailService;
     }
 
 
     public async Task<ApiResponse<ReviewModel>> AddReview(ReviewModel model, string customerId)
     {
-        // Validate the model
+        // 1) Validate
         var errors = new List<string>();
         if (!Enum.IsDefined(model.ReviewType))
             errors.Add("Invalid ReviewType.");
@@ -44,7 +49,7 @@ public class ReviewService
                 errors = errors
             };
 
-        // Create a new review entity
+        // 2) Build entities
         var review = new Reviews
         {
             CustomerId = customerId,
@@ -65,17 +70,29 @@ public class ReviewService
             NotificationTitle = $"تم تقييم {model.CustomerName} لـ{type}",
             NotificationMsg = $" قام بتقييم {type} {model.CompanyName} بتقييم {model.Rate} نجوم",
             IsRead = false,
-            CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc),
+            CreatedAt = DateTime.UtcNow,
             Review = review
         };
 
-        // Save both rows in one transaction
+        // 3) Name of the rated service/location (based on ReviewType, not on ServiceId)
+        string? ratingName = model.ReviewType == ReviewType.Service
+            ? await _context.CatalogNodes
+                .AsNoTracking()
+                .Where(s => s.Id == model.ServiceId)
+                .Select(s => s.Name)
+                .FirstOrDefaultAsync()
+            : await _context.Locations
+                .AsNoTracking()
+                .Where(l => l.Id == model.LocationId)
+                .Select(l => l.LocationName)
+                .FirstOrDefaultAsync();
+
+        // 4) Save review + notification in one transaction (SaveChanges is atomic)
         _context.Reviews.Add(review);
         _context.Notifications.Add(notification);
+        await _context.SaveChangesAsync();
 
-        await _context.SaveChangesAsync();   // the FCM push happens only AFTER this succeeds
-
-        // Queue the FCM push (a failure here must never break the API response)
+        // 5) Push notification: failure must not break the API
         try
         {
             await _service.SendToAdminsAsync(
@@ -91,18 +108,82 @@ public class ReviewService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send FCM notification for review {ReviewId}", review.Id);
+            errors.Add("Push notification failed to send.");
+            _logger.LogError(ex, "FCM push failed for review {ReviewId}", review.Id);
         }
 
-        // Return the created review
+        // 6) Emails: independent from the push, and each email isolated
+        try
+        {
+            var emails = await GetAdminEmailsAsync();
+
+            if (emails.Count == 0)
+            {
+                _logger.LogWarning("No admin email found for review {ReviewId}", review.Id);
+                errors.Add("No admin email configured.");
+            }
+            else
+            {
+                var body = _emailTemplates.GenerateNewReviewAdminEmailTemplate(
+                    "منصة المحاسب",
+                    model.CustomerName,
+                    model.CompanyName,
+                    model.Rate,
+                    model.Comment,
+                    model.ReviewType,
+                    ratingName);
+
+                var failed = 0;
+                foreach (var email in emails)
+                {
+                    try
+                    {
+                        _emailService.SendEmail(email, "تقييم جديد", body);
+                    }
+                    catch (Exception ex)
+                    {
+                        failed++;
+                        _logger.LogError(ex, "Email to {Email} failed for review {ReviewId}", email, review.Id);
+                    }
+                }
+
+                if (failed > 0)
+                    errors.Add("Email notification failed for some admins.");
+            }
+        }
+        catch (Exception ex)
+        {
+            errors.Add("Email notification failed to send.");
+            _logger.LogError(ex, "Email step failed for review {ReviewId}", review.Id);
+        }
+
+        // 7) Review is saved, so return 201 with any notification errors
         return new ApiResponse<ReviewModel>
         {
             code = 201,
             STATUS = STATUS.CREATED,
             message = "Review added successfully.",
             data = model,
-            errors = null
+            errors = errors
         };
+    }
+
+    private async Task<List<string>> GetAdminEmailsAsync()
+    {
+        var contactEmail = await _context.ContactUs
+            .AsNoTracking()
+            .Select(c => c.Email)
+            .FirstOrDefaultAsync();
+
+        if (!string.IsNullOrWhiteSpace(contactEmail))
+            return new List<string> { contactEmail };
+
+        return await _context.Accounts
+            .AsNoTracking()
+            .Where(a => a.RoleId == 1 && a.Email != null && a.Email != "")
+            .Select(a => a.Email!)
+            .Distinct()
+            .ToListAsync();
     }
 
     public async Task<ApiResponse<List<GetReviewes>>> GetAllReviewes(PaginationParams paginationParams)
