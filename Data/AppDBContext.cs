@@ -32,7 +32,7 @@ public class AppDBContext : DbContext
     public DbSet<Notifications> Notifications { get; set; }
     public DbSet<Currencies> Currency { get; set; }
     public DbSet<ServicesPrices> ServicesPrices { get; set; }
-
+    public DbSet<HeaderContent> HeaderContents { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
