@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Al_Mohaseb_API.Models;
 using Al_Mohaseb_API.Models.DTO;
+using Al_Mohaseb_API.Models.DTO.Review;
 using Al_Mohaseb_API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -36,6 +37,13 @@ namespace Al_Mohaseb_API.Controllers
         {
             var result = await _service.GetAllReviewes(paginationParameters);
             return StatusCode(result.code, result);
+        }
+
+        [HttpGet("Reviews")]
+        public async Task<ActionResult<PagedResult<GetReviewes>>> GetAllReviews([FromQuery] PaginationParams paginationParams)
+        {
+            var result = await _service.GetAllReviews(paginationParams);
+            return Ok(result);
         }
     }
 }

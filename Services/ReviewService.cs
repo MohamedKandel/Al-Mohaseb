@@ -168,6 +168,41 @@ public class ReviewService
         };
     }
 
+    public async Task<PagedResult<GetReviewes>> GetAllReviews(PaginationParams paginationParams)
+    {
+        var pageNumber = Math.Max(paginationParams.PageNumber, 1);
+        var pageSize = Math.Clamp(paginationParams.PageSize, 1, 100);
+
+        var query = _context.Reviews.AsNoTracking();
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .OrderBy(c => c.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(c => new GetReviewes
+            {
+                Id = c.Id,
+                Rate = c.Rate,
+                Comment = c.Comment,
+                CompanyName = c.CompanyName,
+                CustomerName = c.CustomerName,
+                ReviewType = c.ReviewType,
+                CreatedAt = c.CreatedAt,
+                LocationName = c.ReviewType == ReviewType.Location ? c.Location!.LocationName : "",
+                ServiceName = c.ReviewType == ReviewType.Service ? c.Catalog!.Name : ""
+            }).ToListAsync();
+
+        return new PagedResult<GetReviewes>
+        {
+            Items = items,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+    }
+
     private async Task<List<string>> GetAdminEmailsAsync()
     {
         var contactEmail = await _context.ContactUs
